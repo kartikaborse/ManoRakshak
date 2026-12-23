@@ -2,14 +2,16 @@ import os
 import mysql.connector
 from mysql.connector import Error
 
-# Aiven MySQL Credentials
+# Cloud MySQL / TiDB Credentials (configured via environment variables)
 DB_CONFIG = {
-    "host": "mysql-3eca9ec8-kartikaborse64-8afc.i.aivencloud.com",
-    "port": 27138,
-    "user": "avnadmin",
-    "password": "",  # To be filled or read from input
-    "database": "defaultdb",
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", "3306")),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASSWORD", ""),
+    "database": os.environ.get("DB_NAME", "manokart_db"),
 }
+if os.environ.get("DB_SSL", "false").lower() in ("1", "true", "yes"):
+    DB_CONFIG["ssl_disabled"] = False
 
 def parse_sql(sql_text):
     statements = []
@@ -62,13 +64,15 @@ def clean_sql_text(sql_text):
     return '\n'.join(cleaned_lines)
 
 def main():
-    print("=== Aiven MySQL Database Importer ===")
-    password = input("Enter Aiven MySQL Password: ").strip()
-    if not password:
+    print("=== Cloud MySQL / TiDB Database Importer ===")
+    if not DB_CONFIG["password"]:
+        DB_CONFIG["password"] = input(f"Enter password for {DB_CONFIG['user']}@{DB_CONFIG['host']}: ").strip()
+    if not DB_CONFIG["password"]:
         print("Password cannot be empty!")
         return
-        
-    DB_CONFIG["password"] = password
+
+    target_db = DB_CONFIG["database"]
+    init_cfg = {k: v for k, v in DB_CONFIG.items() if k != "database"}
     
     script_dir = os.path.dirname(os.path.abspath(__file__))
     sql_file_path = os.path.join(script_dir, "manorakshak_db.sql")
@@ -84,11 +88,13 @@ def main():
     statements = parse_sql(cleaned_sql)
     print(f"Parsed {len(statements)} SQL statements to execute.")
     
-    print("Connecting to Aiven MySQL...")
+    print(f"Connecting to {DB_CONFIG['host']}:{DB_CONFIG['port']}...")
     try:
-        conn = mysql.connector.connect(**DB_CONFIG)
+        conn = mysql.connector.connect(**init_cfg)
         cursor = conn.cursor()
-        print("Connected successfully!")
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{target_db}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+        cursor.execute(f"USE `{target_db}`")
+        print(f"Connected and using database '{target_db}'!")
         
         # We need to execute each statement
         for i, stmt in enumerate(statements, 1):
