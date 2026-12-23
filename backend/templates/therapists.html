@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ManoRakshak.AI — Therapist Directory</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — Support &amp; Therapists</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <meta name="theme-color" content="#155E4E"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -163,7 +168,7 @@
 
 <div class="page">
   <div class="topbar">
-    <a href="/" class="logo"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> ManoRakshak.AI</a>
+    <a href="/" class="mk-brand-mark"><img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/> ManoKart</a>
     <nav class="nav-pill">
       <a href="/diary"   class="nav-btn">Diary</a>
       <a href="/chatbot" class="nav-btn">Chat</a>
@@ -178,10 +183,16 @@
   </div>
 
   <header class="header-section">
+    {% if has_therapists %}
     <h1>Connect with <em>Professional</em> Support</h1>
     <p>Find licensed therapists, counselors, and psychiatrists dedicated to your mental well-being.</p>
+    {% else %}
+    <h1>Real Support & <em>Early Access</em></h1>
+    <p>Our verified therapist booking directory is onboarding licensed counselors. Reach free 24×7 helplines anytime below, or join early access.</p>
+    {% endif %}
   </header>
 
+  {% if has_therapists %}
   <!-- Filter & Search Section -->
   <section class="filter-panel">
     <div class="search-row">
@@ -204,8 +215,93 @@
     <!-- Populated by JS -->
     <div style="text-align:center; padding: 40px; grid-column: 1/-1; color: var(--hint)">Loading professional directory...</div>
   </section>
+  {% else %}
+  <!-- Verified Free Helplines -->
+  <section style="background:rgba(255,255,255,.85);border:1.5px solid var(--card-border);border-radius:24px;padding:28px;margin-bottom:24px;backdrop-filter:blur(10px)">
+    <h2 style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--sage);margin-bottom:8px">Verified Free 24×7 Helplines (India)</h2>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:18px">Need someone to talk to right now? These confidential, government and non-profit helplines are free and staffed by trained professionals.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+      <div style="background:var(--sage-ghost);border-radius:16px;padding:16px">
+        <div style="font-weight:600;color:var(--sage);font-size:.95rem">Tele-MANAS (Govt. of India)</div>
+        <div style="font-size:1.15rem;font-weight:700;color:var(--ink);margin:4px 0">14416</div>
+        <div style="font-size:.8rem;color:var(--muted)">24×7 &middot; Alt: 1-800-891-4416</div>
+      </div>
+      <div style="background:#FEF9E7;border-radius:16px;padding:16px">
+        <div style="font-weight:600;color:#9A6700;font-size:.95rem">iCALL (TISS)</div>
+        <div style="font-size:1.15rem;font-weight:700;color:var(--ink);margin:4px 0">9152987821</div>
+        <div style="font-size:.8rem;color:var(--muted)">Mon–Sat, 8 AM – 10 PM &middot; Multilingual</div>
+      </div>
+      <div style="background:#EAF2F8;border-radius:16px;padding:16px">
+        <div style="font-weight:600;color:#1F618D;font-size:.95rem">Vandrevala Foundation</div>
+        <div style="font-size:1.15rem;font-weight:700;color:var(--ink);margin:4px 0">9999 666 555</div>
+        <div style="font-size:.8rem;color:var(--muted)">24×7 Call & WhatsApp &middot; Alt: 1860-2662-345</div>
+      </div>
+      <div style="background:#FDEDEC;border-radius:16px;padding:16px">
+        <div style="font-weight:600;color:#C0392B;font-size:.95rem">Emergency Services</div>
+        <div style="font-size:1.15rem;font-weight:700;color:var(--ink);margin:4px 0">112</div>
+        <div style="font-size:.8rem;color:var(--muted)">Immediate life-safety emergency</div>
+      </div>
+    </div>
+  </section>
 
-  <footer>ManoRakshak.AI &mdash; made with <span><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span> for your wellbeing</footer>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-bottom:32px">
+    <!-- User Booking Waitlist -->
+    <section style="background:rgba(255,255,255,.85);border:1.5px solid var(--card-border);border-radius:24px;padding:28px;backdrop-filter:blur(10px)">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.45rem;color:var(--ink);margin-bottom:8px">Join Early Access for 1-on-1 Sessions</h2>
+      <p style="font-size:.9rem;color:var(--muted);margin-bottom:18px">We're onboarding verified psychologists with transparent pricing. Leave your email to be notified first and get a launch discount.</p>
+      <form id="waitlist-form" onsubmit="submitWaitlist(event)">
+        <div class="form-group" style="margin-bottom:12px">
+          <label for="wl-email" style="display:block;font-size:.84rem;font-weight:500;margin-bottom:6px">Email Address</label>
+          <input type="email" id="wl-email" class="form-control" required placeholder="you@example.com"/>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label for="wl-concern" style="display:block;font-size:.84rem;font-weight:500;margin-bottom:6px">What would you like help with? (Optional)</label>
+          <input type="text" id="wl-concern" class="form-control" placeholder="e.g. Anxiety, Stress, Sleep, CBT, Exam pressure"/>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label for="wl-mode" style="display:block;font-size:.84rem;font-weight:500;margin-bottom:6px">Preferred Mode</label>
+          <select id="wl-mode" class="form-control">
+            <option value="Online Video">Online Video</option>
+            <option value="Online Audio/Chat">Online Audio / Chat</option>
+            <option value="In-Person">In-Person</option>
+          </select>
+        </div>
+        <button type="submit" id="btn-waitlist" style="width:100%;padding:12px 20px;border-radius:99px;border:none;background:var(--sage);color:#fff;font-family:inherit;font-weight:600;cursor:pointer">Notify Me When Live →</button>
+      </form>
+      <div id="waitlist-msg" style="margin-top:12px;font-size:.88rem;color:var(--sage);font-weight:500;display:none"></div>
+    </section>
+
+    <!-- Founding Therapist Partner Application -->
+    <section style="background:rgba(255,255,255,.85);border:1.5px solid var(--card-border);border-radius:24px;padding:28px;backdrop-filter:blur(10px)">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.45rem;color:var(--ink);margin-bottom:8px">Are You a Licensed Therapist?</h2>
+      <p style="font-size:.9rem;color:var(--muted);margin-bottom:18px">Join ManoKart as a Founding Partner — <strong>0% commission for the first 3 months</strong>, verified profile, and clients who arrive with mood & screening summaries.</p>
+      <form id="apply-form" onsubmit="submitPartnerApply(event)">
+        <div class="form-group" style="margin-bottom:10px">
+          <input type="text" id="ap-name" class="form-control" required placeholder="Full Name (e.g. Ms. Priya Sharma)"/>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <input type="email" id="ap-email" class="form-control" required placeholder="Work Email"/>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <input type="text" id="ap-qual" class="form-control" required placeholder="Qualification (e.g. M.Phil Clinical Psychology / M.Sc)"/>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <input type="text" id="ap-license" class="form-control" placeholder="RCI / License Number (if applicable)"/>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <input type="text" id="ap-spec" class="form-control" required placeholder="Specializations (e.g. CBT, Anxiety, Trauma)"/>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <input type="number" id="ap-exp" class="form-control" min="0" placeholder="Years of Experience"/>
+        </div>
+        <button type="submit" id="btn-apply" style="width:100%;padding:12px 20px;border-radius:99px;border:1.5px solid var(--sage);background:#fff;color:var(--sage);font-family:inherit;font-weight:600;cursor:pointer">Apply as Founding Partner</button>
+      </form>
+      <div id="apply-msg" style="margin-top:12px;font-size:.88rem;color:var(--sage);font-weight:500;display:none"></div>
+    </section>
+  </div>
+  {% endif %}
+
+  <footer>ManoKart &middot; <a href="/privacy" style="color:#155E4E;text-decoration:none;font-weight:600">Privacy &amp; Safety</a> &middot; <a href="/terms" style="color:#155E4E;text-decoration:none;font-weight:600">Terms</a></footer>
 </div>
 
 <!-- Appointment Modal -->
@@ -435,10 +531,82 @@
     });
   }
 
+  function submitWaitlist(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-waitlist');
+    const msg = document.getElementById('waitlist-msg');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    fetch('/api/therapists/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('wl-email').value.trim(),
+        preferred_concern: document.getElementById('wl-concern').value.trim(),
+        mode: document.getElementById('wl-mode').value
+      })
+    })
+    .then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+      msg.style.display = 'block';
+      msg.style.color = ok ? 'var(--sage)' : '#C0392B';
+      msg.textContent = ok ? (d.msg || 'Added to waitlist!') : (d.error || 'Could not save.');
+      if (ok) document.getElementById('waitlist-form').reset();
+    })
+    .catch(() => {
+      msg.style.display = 'block';
+      msg.style.color = '#C0392B';
+      msg.textContent = 'Network error. Please try again.';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Notify Me When Live →';
+    });
+  }
+
+  function submitPartnerApply(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-apply');
+    const msg = document.getElementById('apply-msg');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    fetch('/api/therapists/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: document.getElementById('ap-name').value.trim(),
+        email: document.getElementById('ap-email').value.trim(),
+        qualification: document.getElementById('ap-qual').value.trim(),
+        license_number: document.getElementById('ap-license').value.trim(),
+        specialization: document.getElementById('ap-spec').value.trim(),
+        experience_years: parseInt(document.getElementById('ap-exp').value || '0', 10)
+      })
+    })
+    .then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+      msg.style.display = 'block';
+      msg.style.color = ok ? 'var(--sage)' : '#C0392B';
+      msg.textContent = ok ? (d.msg || 'Application submitted!') : (d.error || 'Could not submit.');
+      if (ok) document.getElementById('apply-form').reset();
+    })
+    .catch(() => {
+      msg.style.display = 'block';
+      msg.style.color = '#C0392B';
+      msg.textContent = 'Network error. Please try again.';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Apply as Founding Partner';
+    });
+  }
+
   // Initial load
   window.onload = () => {
-    loadTherapists();
+    if (document.getElementById('directory-grid')) {
+      loadTherapists();
+    }
   };
 </script>
+<script src="/static/manokart-nav.js"></script>
 </body>
 </html>

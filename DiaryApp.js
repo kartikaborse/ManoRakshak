@@ -934,7 +934,7 @@ function MindfulDiary() {
       color: "#0F6E56",
       letterSpacing: "-0.3px"
     }
-  }, "🌿 My Little Sanctuary")), /*#__PURE__*/React.createElement("p", {
+  }, "ManoKart Diary")), /*#__PURE__*/React.createElement("p", {
     style: {
       margin: "2px 0 0",
       fontSize: 13,

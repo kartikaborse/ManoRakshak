@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ManoRakshak.AI — My Profile</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — My Profile</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <meta name="theme-color" content="#155E4E"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -71,9 +76,9 @@
     
     /* Avatar picker grid */
     .avatar-picker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}
-    .avatar-option{border:1.5px solid var(--card-border);border-radius:12px;background:white;font-size:1.6rem;padding:8px 0;text-align:center;cursor:pointer;transition:all .18s}
-    .avatar-option:hover{transform:scale(1.12);background:var(--sage-ghost);border-color:var(--sage-light)}
-    .avatar-option.active{border-color:var(--sage);background:var(--sage-ghost);box-shadow:0 2px 12px rgba(15,110,86,.1)}
+    .avatar-option{border:1.5px solid var(--card-border);border-radius:12px;background:white;font-size:.82rem;font-weight:600;color:var(--sage);padding:11px 4px;text-align:center;cursor:pointer;transition:all .18s}
+    .avatar-option:hover{transform:translateY(-2px);background:var(--sage-ghost);border-color:var(--sage-light)}
+    .avatar-option.active{border-color:var(--sage);background:var(--sage);color:white;box-shadow:0 2px 12px rgba(15,110,86,.15)}
     
     /* Strength tracker */
     .strength-wrap{margin-top:8px}
@@ -158,7 +163,7 @@
 
 <div class="page">
   <div class="topbar">
-    <a href="/" class="logo"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> ManoRakshak.AI</a>
+    <a href="/" class="mk-brand-mark"><img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/> ManoKart</a>
     <nav class="nav-pill">
       <a href="/diary"   class="nav-btn">Diary</a>
       <a href="/chatbot" class="nav-btn">Chat</a>
@@ -177,7 +182,7 @@
     <div class="profile-sidebar">
       <div class="card">
         <div class="avatar-wrapper">
-          <div class="avatar-big" id="sidebar-avatar"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+          <div class="avatar-big" id="sidebar-avatar" style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--sage)">M</div>
           <h2 class="profile-title" id="sidebar-name">Loading...</h2>
           <p class="profile-subtitle" id="sidebar-username">@loading</p>
           <div class="streak-badge-profile" id="sidebar-streak"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10a6 6 0 0 0-6-6H3v3a6 6 0 0 0 6 6h3"/><path d="M12 22V10"/><path d="M12 10a6 6 0 0 1 6-6h3v3a6 6 0 0 1-6 6h-3"/></svg> Loading streak...</div>
@@ -292,7 +297,7 @@
         </div>
         
         <div class="form-group">
-          <label>Profile Avatar Emoji</label>
+          <label>Profile Badge</label>
           <div class="avatar-picker-grid" id="avatar-grid">
             <!-- Populated by JS -->
           </div>
@@ -340,6 +345,7 @@
           </div>
         </div>
 
+        {% if enable_sih %}
         <!-- Victim Case Profile Fields (Shown if role is user) -->
         <div id="victim-fields" style="display:none; margin-top:20px; border-top:1.5px solid rgba(0,0,0,.05); padding-top:20px">
           <h4 style="font-size:.9rem; color:var(--sage); margin-bottom:12px; font-weight:600"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>️ Atrocity Case Profile (Version 2)</h4>
@@ -381,6 +387,7 @@
             </div>
           </div>
         </div>
+        {% endif %}
         
         <button class="btn-submit" id="btn-save-profile" onclick="saveProfile()" style="margin-top:20px">Save Changes</button>
       </div>
@@ -414,10 +421,21 @@
         
         <button class="btn-submit" id="btn-save-pass" onclick="savePassword()">Update Password</button>
       </div>
+
+      <!-- Account Deletion Card (Play Store Compliance) -->
+      <div class="card" style="border-color:rgba(180,77,103,.25)">
+        <h3 class="section-title" style="color:#B44D67">Delete Account &amp; Data</h3>
+        <p class="section-desc">Permanently delete your ManoKart account, diary entries, mood logs, and clinical scores. This action cannot be undone.</p>
+        <div class="form-group">
+          <label for="p-delete-pass">Confirm with Current Password</label>
+          <input type="password" id="p-delete-pass" class="form-control" placeholder="Enter your current password to confirm"/>
+        </div>
+        <button class="btn-submit" id="btn-delete-account" onclick="deleteAccount()" style="background:#B44D67;box-shadow:0 4px 20px rgba(180,77,103,.2)">Delete My Account</button>
+      </div>
     </div>
   </div>
 
-  <footer>ManoRakshak.AI &mdash; made with <span><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span> for your wellbeing</footer>
+  <footer>ManoKart &middot; <a href="/privacy" style="color:#155E4E;text-decoration:none;font-weight:600">Privacy &amp; Safety</a> &middot; <a href="/terms" style="color:#155E4E;text-decoration:none;font-weight:600">Terms</a></footer>
 </div>
 
 <div class="toast" id="toast">Profile updated successfully!</div>
@@ -425,14 +443,14 @@
 <script src="/games/gameEngine.js"></script>
 <script>
   let currentUser = {};
-  let selectedEmoji = '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
-  const EMOJIS = ['<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5-1.2.7-2 2-2 3.5a4 4 0 0 0 8 0c0-1.5-.8-2.8-2-3.5 1.2-.7 2-2 2-3.5a4 4 0 0 0-4-4z"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6"/><path d="m6 11 6-2 6 2"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 2"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>️', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M8 8a4 4 0 1 0 0 8M16 8a4 4 0 1 1 0 8"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17a10 10 0 0 0-20 0"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M10 17a2 2 0 0 1 4 0"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 12v10M9 22h6"/></svg>️', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/></svg>', '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="6" cy="9" r="2"/><path d="M12 13a4 4 0 0 0-4 4v3h8v-3a4 4 0 0 0-4-4z"/></svg>'];
+  let selectedEmoji = 'Calm';
+  const EMOJIS = ['Calm', 'Hope', 'Leaf', 'Wave', 'Dawn', 'Zen', 'Glow', 'Star', 'Sky', 'Sage', 'Pure', 'Kind'];
   const MOOD_META = [
-    { label: "Joyful", emoji: '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>️', value: 5, color: "#EF9F27" },
-    { label: "Happy", emoji: '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5-1.2.7-2 2-2 3.5a4 4 0 0 0 8 0c0-1.5-.8-2.8-2-3.5 1.2-.7 2-2 2-3.5a4 4 0 0 0-4-4z"/></svg>', value: 4, color: "#D4537E" },
-    { label: "Calm", emoji: '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>', value: 3, color: "#1D9E75" },
-    { label: "Sad", emoji: '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>️', value: 2, color: "#378ADD" },
-    { label: "Anxious", emoji: '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H3M20 8H6M18 12H9M15 16h-4M13 20h-1"/></svg>️', value: 1, color: "#993556" }
+    { label: "Joyful", value: 5, color: "#155E4E" },
+    { label: "Happy", value: 4, color: "#4E9A81" },
+    { label: "Calm", value: 3, color: "#C58A2B" },
+    { label: "Sad", value: 2, color: "#C66B4F" },
+    { label: "Anxious", value: 1, color: "#B44D67" }
   ];
 
   // ── Show Toast ──
@@ -474,7 +492,9 @@
           currentUser = d.user;
           document.getElementById('sidebar-name').textContent = currentUser.name;
           document.getElementById('sidebar-username').textContent = '@' + (currentUser.username || currentUser.email.split('@')[0]);
-          document.getElementById('sidebar-avatar').textContent = currentUser.avatar || '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+          const rawAv = (currentUser.avatar || '').trim();
+          const cleanAv = (rawAv && !rawAv.includes('<')) ? rawAv : ((currentUser.name || 'M').trim().charAt(0).toUpperCase());
+          document.getElementById('sidebar-avatar').textContent = cleanAv;
           
           document.getElementById('meta-email').textContent = currentUser.email;
           if (currentUser.created) {
@@ -486,10 +506,10 @@
 
           document.getElementById('p-name').value = currentUser.name || '';
           document.getElementById('p-username').value = currentUser.username || '';
-          selectAvatar(currentUser.avatar || '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>');
+          selectAvatar(EMOJIS.includes(cleanAv) ? cleanAv : 'Calm');
 
           if (currentUser.role === 'therapist') {
-            document.getElementById('sidebar-streak').textContent = '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Professional Therapist';
+            document.getElementById('sidebar-streak').textContent = 'Professional Therapist';
             document.getElementById('therapist-fields').style.display = 'block';
             document.getElementById('p-title').value = currentUser.title || '';
             document.getElementById('p-specialization').value = currentUser.specialization || '';
@@ -503,8 +523,9 @@
             document.getElementById('wellness-history-card').style.display = 'none';
             document.getElementById('game-progress-card').style.display = 'none';
           } else {
-            document.getElementById('sidebar-streak').textContent = currentUser.streak > 0 ? '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3.5z"/></svg> ' + currentUser.streak + '-day streak' : '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10a6 6 0 0 0-6-6H3v3a6 6 0 0 0 6 6h3"/><path d="M12 22V10"/><path d="M12 10a6 6 0 0 1 6-6h3v3a6 6 0 0 1-6 6h-3"/></svg> Wellness companion';
+            document.getElementById('sidebar-streak').textContent = currentUser.streak > 0 ? (currentUser.streak + '-day streak') : 'Wellness companion';
             document.getElementById('therapist-fields').style.display = 'none';
+            {% if enable_sih %}
             document.getElementById('victim-fields').style.display = 'block';
             
             // Load counselors dropdown list
@@ -534,6 +555,7 @@
                     }
                   });
               });
+            {% endif %}
 
             loadAnalytics();
             loadGameProgress();
@@ -571,7 +593,7 @@
           const item = document.createElement('div');
           item.className = 'breakdown-item';
           item.innerHTML = `
-            <span class="breakdown-emoji">${m.emoji}</span>
+            <span class="breakdown-emoji"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${m.color}"></span></span>
             <span class="breakdown-label">${m.label}</span>
             <div class="breakdown-track">
               <div class="breakdown-fill" style="width: ${pct}%; background: ${m.color}"></div>
@@ -705,7 +727,7 @@
     .then(r => r.json().then(data => ({ ok: r.ok, data })))
     .then(({ ok, data }) => {
       if (ok && data.ok) {
-        showToast(`Appointment ${newStatus.toLowerCase()} successfully! <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`);
+        showToast(`Appointment ${newStatus.toLowerCase()} successfully!`);
         loadAppointments();
       } else {
         showToast(data.error || 'Failed to update status.');
@@ -752,6 +774,7 @@
     .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
     .then(({ ok, data }) => {
       if (ok && data.ok) {
+        {% if enable_sih %}
         if (currentUser.role === 'user') {
           const caseNumber = document.getElementById('p-case-number').value.trim();
           const category = document.getElementById('p-category').value;
@@ -795,8 +818,9 @@
             return;
           }
         }
+        {% endif %}
         
-        showToast('Profile updated successfully! <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>');
+        showToast('Profile updated successfully!');
         loadProfile();
       } else {
         showToast(data.error || 'Failed to update profile');
@@ -871,7 +895,7 @@
     .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
     .then(({ ok, data }) => {
       if (ok && data.ok) {
-        showToast('Password updated successfully! <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>');
+        showToast('Password updated successfully!');
         document.getElementById('p-current-pass').value = '';
         document.getElementById('p-new-pass').value = '';
         document.getElementById('p-confirm-pass').value = '';
@@ -887,8 +911,44 @@
     });
   }
 
+  function deleteAccount() {
+    const pw = document.getElementById('p-delete-pass').value;
+    if (!pw) {
+      showToast('Please enter your current password to confirm.');
+      return;
+    }
+    if (!confirm('Permanently delete your ManoKart account and all saved entries? This cannot be undone.')) {
+      return;
+    }
+    const btn = document.getElementById('btn-delete-account');
+    btn.textContent = 'Deleting...';
+    btn.disabled = true;
+    fetch('/api/profile/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    })
+    .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
+    .then(({ ok, data }) => {
+      if (ok && data.ok) {
+        localStorage.clear();
+        window.location.href = '/auth';
+      } else {
+        showToast(data.error || 'Could not delete account');
+        btn.textContent = 'Delete My Account';
+        btn.disabled = false;
+      }
+    })
+    .catch(() => {
+      showToast('Network error, please try again.');
+      btn.textContent = 'Delete My Account';
+      btn.disabled = false;
+    });
+  }
+
   // Start load
   window.onload = loadProfile;
 </script>
+<script src="/static/manokart-nav.js"></script>
 </body>
 </html>

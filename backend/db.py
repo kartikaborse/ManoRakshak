@@ -21,12 +21,14 @@ DB_CONFIG = {
     "host":     os.environ.get("DB_HOST", "localhost"),
     "user":     os.environ.get("DB_USER", "root"),
     "password": os.environ.get("DB_PASSWORD", ""),
-    "database": os.environ.get("DB_NAME", "manorakshak_db"),
+    "database": os.environ.get("DB_NAME", "manokart_db"),
     "port":     int(os.environ.get("DB_PORT", "3306")),
     "charset":  "utf8mb4",
     "collation": "utf8mb4_unicode_ci",
     "autocommit": True,
 }
+if os.environ.get("DB_SSL", "false").lower() in ("1", "true", "yes"):
+    DB_CONFIG["ssl_disabled"] = False
 
 
 def get_pool():
@@ -39,7 +41,45 @@ def get_pool():
             **DB_CONFIG,
         )
         ensure_victim_tables()
+        ensure_launch_tables()
     return _pool
+
+
+def ensure_launch_tables():
+    """Ensure consumer launch tables (waitlist & founding therapist applications) exist."""
+    try:
+        conn = get_pool().get_connection()
+        cur = conn.cursor()
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS therapist_waitlist (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NULL,
+            email VARCHAR(180) NOT NULL,
+            preferred_concern VARCHAR(255) DEFAULT NULL,
+            mode VARCHAR(50) DEFAULT 'Online',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """)
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS therapist_applications (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            full_name VARCHAR(200) NOT NULL,
+            email VARCHAR(180) NOT NULL,
+            phone VARCHAR(50) DEFAULT NULL,
+            qualification VARCHAR(200) NOT NULL,
+            license_number VARCHAR(120) DEFAULT NULL,
+            specialization VARCHAR(300) NOT NULL,
+            experience_years INT DEFAULT 0,
+            notes TEXT DEFAULT NULL,
+            status VARCHAR(40) DEFAULT 'Pending Review',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """)
+        conn.commit()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print(f"Warning ensuring launch tables: {e}")
 
 
 def ensure_victim_tables():
@@ -528,10 +568,19 @@ def save_user_progress(uid: int, progress_json: str):
         print(f"Error updating game_progress details: {e}")
 
 
-def get_therapists(search_query: str = None, spec_filter: str = None) -> list:
+def get_therapists(search_query: str = None, spec_filter: str = None, exclude_mock: bool = False) -> list:
     """Fetch therapists from the database, optionally matching search query and specialization."""
     sql = "SELECT * FROM therapists WHERE 1=1"
     params = []
+
+    if exclude_mock:
+        sql += (
+            " AND contact_email NOT LIKE %s"
+            " AND contact_email NOT LIKE %s"
+            " AND contact_email NOT LIKE %s"
+            " AND contact_email NOT LIKE %s"
+        )
+        params.extend(["%@manorakshak.ai", "%@manokart.com", "%@therapist.com", "%@example.com"])
     
     if search_query:
         sql += " AND (name LIKE %s OR title LIKE %s OR bio LIKE %s OR location LIKE %s)"
@@ -544,6 +593,42 @@ def get_therapists(search_query: str = None, spec_filter: str = None) -> list:
         
     sql += " ORDER BY rating DESC"
     return query(sql, tuple(params), fetchall=True)
+
+
+def save_therapist_waitlist(user_id, email: str, preferred_concern: str = "", mode: str = "Online") -> int:
+    """Save a user's request for early access to 1-on-1 therapist bookings."""
+    ensure_launch_tables()
+    return query(
+        """INSERT INTO therapist_waitlist (user_id, email, preferred_concern, mode)
+           VALUES (%s, %s, %s, %s)""",
+        (user_id, email, preferred_concern, mode),
+    )
+
+
+def save_therapist_application(
+    full_name: str,
+    email: str,
+    phone: str,
+    qualification: str,
+    license_number: str,
+    specialization: str,
+    experience_years: int = 0,
+    notes: str = "",
+) -> int:
+    """Save a licensed therapist's application to join as a founding partner."""
+    ensure_launch_tables()
+    return query(
+        """INSERT INTO therapist_applications
+           (full_name, email, phone, qualification, license_number, specialization, experience_years, notes)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+        (full_name, email, phone, qualification, license_number, specialization, int(experience_years or 0), notes),
+    )
+
+
+def delete_user_account(uid: int) -> None:
+    """Permanently delete a user account and all cascading personal records."""
+    query("DELETE FROM therapist_waitlist WHERE user_id = %s", (uid,))
+    query("DELETE FROM users WHERE id = %s", (uid,))
 
 
 def create_appointment(user_id: int, therapist_id: int, app_date: str, app_time: str, notes: str) -> int:

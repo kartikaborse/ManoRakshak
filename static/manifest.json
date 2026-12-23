@@ -1,0 +1,18 @@
+{
+  "name": "ManoKart — Personal Mental Wellness",
+  "short_name": "ManoKart",
+  "description": "Track your mood, journal privately, take clinical check-ins, and unwind with calm interactive exercises.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F3EC",
+  "theme_color": "#155E4E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/manokart_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

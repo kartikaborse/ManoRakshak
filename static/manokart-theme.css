@@ -1,0 +1,269 @@
+/* ManoKart — Editorial Wellness Design System & Mobile Navigation */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --mk-bg: #F6F3EC;
+  --mk-surface: #FFFFFF;
+  --mk-surface-soft: rgba(255, 255, 255, 0.78);
+  --mk-ink: #182623;
+  --mk-muted: #5B6662;
+  --mk-hint: #8F9995;
+  --mk-forest: #155E4E;
+  --mk-forest-deep: #0E4237;
+  --mk-forest-soft: #E3F1EC;
+  --mk-sand: #ECE5D8;
+  --mk-terracotta: #C66B4F;
+  --mk-terracotta-soft: #F9EAE5;
+  --mk-indigo: #4B568C;
+  --mk-indigo-soft: #EBEEF8;
+  --mk-amber: #C58A2B;
+  --mk-amber-soft: #FBF2E1;
+  --mk-rose: #B44D67;
+  --mk-rose-soft: #FBECEF;
+  --mk-border: rgba(24, 38, 35, 0.09);
+  --mk-border-strong: rgba(21, 94, 78, 0.22);
+  --mk-shadow: 0 12px 32px rgba(24, 38, 35, 0.06);
+  --mk-shadow-lg: 0 22px 50px rgba(24, 38, 35, 0.09);
+  --mk-radius: 22px;
+  --mk-radius-sm: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--mk-bg);
+  color: var(--mk-ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper grain & warm editorial wash */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 55% at 0% 0%, rgba(21, 94, 78, 0.08) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 100% 10%, rgba(198, 107, 79, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(236, 229, 216, 0.55) 0%, transparent 70%);
+}
+
+/* Hide legacy floating blobs & repetitive inline icons if present */
+.orb, .orb1, .orb2, .orb3, .orb-1, .orb-2 {
+  display: none !important;
+}
+
+.mk-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.48rem;
+  letter-spacing: -0.02em;
+  color: var(--mk-ink);
+  text-decoration: none;
+}
+
+.mk-brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mk-forest), var(--mk-terracotta));
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.mk-logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(24, 38, 35, 0.16);
+}
+
+/* Mobile Bottom Bar */
+.mk-mobile-nav {
+  display: none;
+}
+
+.mk-mobile-drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar .nav-pill,
+  .topbar .nav-actions,
+  .topbar > div:last-child {
+    display: none !important;
+  }
+
+  .topbar {
+    padding-top: 18px !important;
+    padding-bottom: 10px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .mk-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 950;
+    background: rgba(24, 38, 35, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 6px 6px;
+    box-shadow: 0 14px 36px rgba(15, 25, 22, 0.28);
+  }
+
+  .mk-mnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    border-radius: 14px;
+    color: rgba(246, 243, 236, 0.68);
+    text-decoration: none;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .mk-mnav-item .mk-mnav-pip {
+    width: 18px;
+    height: 4px;
+    border-radius: 99px;
+    background: currentColor;
+    opacity: 0.38;
+    transition: width 0.2s ease, opacity 0.2s ease;
+  }
+
+  .mk-mnav-item.active {
+    background: rgba(255, 255, 255, 0.13);
+    color: #FFFFFF;
+  }
+
+  .mk-mnav-item.active .mk-mnav-pip {
+    width: 24px;
+    opacity: 1;
+    background: #6DD3B8;
+  }
+
+  .mk-mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 960;
+    background: rgba(24, 38, 35, 0.42);
+    backdrop-filter: blur(4px);
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .mk-mobile-drawer-backdrop.open {
+    display: flex;
+  }
+
+  .mk-mobile-drawer {
+    width: 100%;
+    max-width: 480px;
+    background: var(--mk-surface);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--mk-shadow-lg);
+    border: 1px solid var(--mk-border);
+  }
+
+  .mk-drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .mk-drawer-head h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--mk-ink);
+  }
+
+  .mk-drawer-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--mk-border);
+    background: var(--mk-bg);
+    color: var(--mk-ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  .mk-drawer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mk-drawer-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--mk-bg);
+    border: 1px solid var(--mk-border);
+    text-decoration: none;
+    color: var(--mk-ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .mk-drawer-link span {
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--mk-muted);
+  }
+
+  .mk-drawer-logout {
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(180, 77, 103, 0.25);
+    background: var(--mk-rose-soft);
+    color: var(--mk-rose);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+}

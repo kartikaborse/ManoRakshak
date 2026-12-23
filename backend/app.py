@@ -80,16 +80,36 @@ for d in [DATA_DIR, UPLOADS_DIR, GAMES_DIR, ML_DIR]:
 # ──────────────────────────────────────────────────────────────
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.secret_key = os.environ.get("FLASK_SECRET", "manorakshak-dev-secret-change-in-prod")
 
 ALLOWED_IMG       = {"png", "jpg", "jpeg", "gif", "webp"}
 
+# Feature flags (keep consumer launch focused by default)
+ENABLE_SIH_FEATURES = os.environ.get("ENABLE_SIH_FEATURES", "false").lower() in ("1", "true", "yes")
+SHOW_MOCK_THERAPISTS = os.environ.get("SHOW_MOCK_THERAPISTS", "false").lower() in ("1", "true", "yes")
+ENABLE_THERAPIST_BOOKING = os.environ.get("ENABLE_THERAPIST_BOOKING", "false").lower() in ("1", "true", "yes")
+_SIH_PATH_PREFIXES = ("/victim/", "/admin/", "/api/victim/", "/api/admin/", "/api/nhaa/")
+
+
+@app.context_processor
+def inject_feature_flags():
+    return {
+        "enable_sih": ENABLE_SIH_FEATURES,
+        "show_mock_therapists": SHOW_MOCK_THERAPISTS,
+    }
+
+
 # ──────────────────────────────────────────────────────────────
-#  CORS
+#  CORS & FEATURE GATING
 # ──────────────────────────────────────────────────────────────
 @app.after_request
 def add_cors(response):
-    response.headers["Access-Control-Allow-Origin"]  = "*"
+    cors_origin = os.environ.get("CORS_ORIGIN", "").strip()
+    if cors_origin:
+        response.headers["Access-Control-Allow-Origin"] = cors_origin
+    elif os.environ.get("FLASK_ENV", "development").lower() != "production":
+        response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization"
     response.headers["Access-Control-Allow-Methods"] = "GET,POST,PUT,DELETE,OPTIONS"
     
@@ -106,6 +126,10 @@ def handle_options():
         from flask import make_response
         res = make_response("", 204)
         return res
+    if not ENABLE_SIH_FEATURES and request.path.startswith(_SIH_PATH_PREFIXES):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "This feature is disabled in the consumer app."}), 404
+        return redirect("/")
 
 # ──────────────────────────────────────────────────────────────
 #  FIX 1 — _FixedUnpickler & NLTK Preprocessing
@@ -361,6 +385,21 @@ def user_only(f):
     return wrapper
 
 
+def admin_only(f):
+    @functools.wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Login required"}), 401
+            return redirect("/auth")
+        if get_user_role() != "admin":
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Admin access required."}), 403
+            return redirect("/")
+        return f(*args, **kwargs)
+    return wrapper
+
+
 # ══════════════════════════════════════════════════════════════
 #  AUTH ROUTES
 # ══════════════════════════════════════════════════════════════
@@ -483,8 +522,44 @@ def auth_me():
     return response
 
 
-# In-memory dictionary for development password reset tokens
+# In-memory password reset tokens with TTL (email -> token metadata)
+# Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM for production email delivery.
 RESET_TOKENS = {}
+RESET_TOKEN_TTL_SECONDS = 1800  # 30 minutes
+
+
+def _send_reset_email(to_email: str, recovery_url: str) -> bool:
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    if not smtp_host:
+        return False
+    import smtplib
+    from email.message import EmailMessage
+
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+    smtp_from = os.environ.get("SMTP_FROM", smtp_user or "noreply@manokart.app")
+    base_url = os.environ.get("APP_BASE_URL", request.host_url.rstrip("/")).rstrip("/")
+    full_link = f"{base_url}{recovery_url}"
+
+    msg = EmailMessage()
+    msg["Subject"] = "ManoKart — Reset your password"
+    msg["From"] = smtp_from
+    msg["To"] = to_email
+    msg.set_content(
+        f"Hi,\n\nClick the link below to reset your ManoKart password (expires in 30 minutes):\n"
+        f"{full_link}\n\nIf you didn't request this, you can safely ignore this email.\n"
+    )
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+            server.starttls()
+            if smtp_user and smtp_pass:
+                server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        return True
+    except Exception as e:
+        app.logger.error(f"SMTP password reset email failed: {e}")
+        return False
 
 
 @app.route("/api/profile/update", methods=["POST"])
@@ -587,6 +662,34 @@ def change_password():
         return jsonify({"error": "Failed to update password."}), 500
 
 
+@app.route("/api/profile/delete", methods=["POST"])
+@login_required
+def delete_profile_account():
+    """Permanently delete the authenticated user's account and personal data."""
+    from db import get_user_by_id, delete_user_account
+    from werkzeug.security import check_password_hash
+
+    uid = get_current_user_id()
+    body = request.get_json(force=True)
+    password = body.get("password", "")
+    if not password:
+        return jsonify({"error": "Please enter your current password to confirm account deletion."}), 400
+
+    user = get_user_by_id(uid)
+    if not user or not check_password_hash(user["hashed_password"], password):
+        return jsonify({"error": "Invalid password."}), 401
+
+    try:
+        delete_user_account(uid)
+        session.clear()
+        res = jsonify({"ok": True, "msg": "Your account and personal data have been permanently deleted."})
+        res.delete_cookie("manorakshak_user_id")
+        return res
+    except Exception as e:
+        app.logger.error(f"Account deletion error: {e}")
+        return jsonify({"error": "Failed to delete account."}), 500
+
+
 @app.route("/api/auth/forgot-password", methods=["POST"])
 def forgot_password():
     from db import get_user_by_email
@@ -601,16 +704,26 @@ def forgot_password():
         return jsonify({"error": "No account found with this email"}), 404
 
     token = uuid.uuid4().hex
-    RESET_TOKENS[token] = email
+    RESET_TOKENS[token] = {
+        "email": email,
+        "expires_at": datetime.now().timestamp() + RESET_TOKEN_TTL_SECONDS,
+    }
 
     recovery_url = f"/auth/reset-password?token={token}"
+    email_sent = _send_reset_email(email, recovery_url)
+    is_prod = os.environ.get("FLASK_ENV", "development").lower() == "production"
 
-    return jsonify({
+    payload = {
         "ok": True,
-        "token": token,
-        "recovery_url": recovery_url,
-        "msg": "Password reset link generated successfully"
-    })
+        "email_sent": email_sent,
+        "msg": "Password reset link sent to your email." if email_sent else "Password reset link generated successfully"
+    }
+    if not email_sent and not is_prod:
+        payload["token"] = token
+        payload["recovery_url"] = recovery_url
+        app.logger.warning("SMTP_HOST not configured; returning reset link in non-production mode.")
+
+    return jsonify(payload)
 
 
 @app.route("/api/auth/reset-password", methods=["POST"])
@@ -625,9 +738,16 @@ def reset_password():
     if len(new_pass) < 6:
         return jsonify({"error": "Password must be at least 6 characters"}), 400
 
-    email = RESET_TOKENS.get(token)
-    if not email:
+    entry = RESET_TOKENS.get(token)
+    if not entry:
         return jsonify({"error": "Invalid or expired password reset token"}), 400
+    if isinstance(entry, dict):
+        if datetime.now().timestamp() > entry.get("expires_at", 0):
+            RESET_TOKENS.pop(token, None)
+            return jsonify({"error": "Password reset token has expired"}), 400
+        email = entry.get("email")
+    else:
+        email = entry
 
     user = get_user_by_email(email)
     if not user:
@@ -675,8 +795,8 @@ def submit_assessment():
     test_type = body.get("type", "").strip().upper()
     answers = body.get("answers", [])
     
-    if test_type not in ("PHQ9", "GAD7"):
-        return jsonify({"error": "Invalid assessment type. Must be PHQ9 or GAD7."}), 400
+    if test_type not in ("PHQ9", "GAD7", "GHQ12"):
+        return jsonify({"error": "Invalid assessment type. Must be PHQ9, GAD7, or GHQ12."}), 400
         
     if not isinstance(answers, list) or not all(isinstance(x, int) and 0 <= x <= 3 for x in answers):
         return jsonify({"error": "Answers must be an array of integers between 0 and 3."}), 400
@@ -685,6 +805,8 @@ def submit_assessment():
         return jsonify({"error": "PHQ-9 requires exactly 9 answers."}), 400
     if test_type == "GAD7" and len(answers) != 7:
         return jsonify({"error": "GAD-7 requires exactly 7 answers."}), 400
+    if test_type == "GHQ12" and len(answers) != 12:
+        return jsonify({"error": "GHQ-12 requires exactly 12 answers."}), 400
         
     score = sum(answers)
     
@@ -699,12 +821,21 @@ def submit_assessment():
             severity = "Moderately Severe"
         else:
             severity = "Severe"
-    else: # GAD7
+    elif test_type == "GAD7":
         if score <= 4:
             severity = "Minimal"
         elif score <= 9:
             severity = "Mild"
         elif score <= 14:
+            severity = "Moderate"
+        else:
+            severity = "Severe"
+    else: # GHQ12 (Likert 0-36)
+        if score <= 11:
+            severity = "Minimal"
+        elif score <= 15:
+            severity = "Mild"
+        elif score <= 20:
             severity = "Moderate"
         else:
             severity = "Severe"
@@ -750,8 +881,8 @@ def get_assessments_history():
 def hub_home():
     role = get_user_role()
     if role == "therapist":
-        return send_from_directory(TEMPLATES_DIR, "therapist_dashboard.html")
-    return render_template_string(HUB_TEMPLATE, games=get_available_games())
+        return render_template("therapist_dashboard.html")
+    return render_template("hub.html", games=get_available_games())
 
 
 @app.route("/victim/dashboard")
@@ -808,13 +939,13 @@ def chatbot_page():
         f = CHATBOT_DIR / name
         if f.exists():
             return send_from_directory(CHATBOT_DIR, name)
-    return render_template_string(CHATBOT_SHELL)
+    return render_template("chatbot.html")
 
 
 @app.route("/diary")
 @user_only
 def diary_page():
-    return render_template_string(DIARY_SHELL)
+    return render_template("diary.html")
 
 
 @app.route("/diary/app.js")
@@ -838,13 +969,31 @@ def voice_page():
 @app.route("/profile")
 @user_only
 def profile_page():
-    return send_from_directory(TEMPLATES_DIR, "profile.html")
+    return render_template("profile.html")
 
 
 @app.route("/therapists")
 @user_only
 def therapists_page():
-    return send_from_directory(TEMPLATES_DIR, "therapists.html")
+    has_therapists = False
+    if ENABLE_THERAPIST_BOOKING or SHOW_MOCK_THERAPISTS:
+        try:
+            from db import get_therapists
+            real_list = get_therapists(exclude_mock=not SHOW_MOCK_THERAPISTS)
+            has_therapists = len(real_list) > 0
+        except Exception:
+            has_therapists = False
+    return render_template("therapists.html", has_therapists=has_therapists)
+
+
+@app.route("/privacy")
+def privacy_page():
+    return render_template("legal.html", section="privacy")
+
+
+@app.route("/terms")
+def terms_page():
+    return render_template("legal.html", section="terms")
 
 
 @app.route("/clinical")
@@ -861,12 +1010,14 @@ def reset_password_page():
 
 @app.route("/static/<path:filename>")
 def static_files(filename):
-    for search_dir in [ROOT, DATA_DIR, CHATBOT_DIR, GAMES_DIR, BACKEND_DIR / "static"]:
+    for search_dir in [ROOT / "static", ROOT, DATA_DIR, CHATBOT_DIR, GAMES_DIR, BACKEND_DIR / "static"]:
         filepath = search_dir / filename
         if filepath.exists():
             mimetype = None
             if filename.endswith('.jsx') or filename.endswith('.js'):
                 mimetype = 'application/javascript'
+            elif filename.endswith('.css'):
+                mimetype = 'text/css'
             return send_from_directory(search_dir, filename, mimetype=mimetype)
     return jsonify({"error": "File not found"}), 404
 
@@ -883,8 +1034,9 @@ def serve_photo(filename):
 _chat_sessions: dict = {}
 
 def _mood_number_to_name(mood):
-    # 1=Joyful, 2=Happy, 3=Calm, 4=Sad, 5=Anxious
-    names = {1: "Joyful", 2: "Happy", 3: "Calm", 4: "Sad", 5: "Anxious"}
+    # Matches DiaryApp.jsx, hub.html, and MOOD_LABELS:
+    # 1=Anxious, 2=Sad, 3=Calm, 4=Happy, 5=Joyful
+    names = {1: "Anxious", 2: "Sad", 3: "Calm", 4: "Happy", 5: "Joyful"}
     try:
         return names.get(int(mood), "Neutral")
     except Exception:
@@ -941,9 +1093,10 @@ def _get_game_recommendation_by_mood(uid):
         phq9_score = 0.0
         gad7_score = 0.0
         for ass in assessments:
-            if ass.get("type") == "PHQ-9" and phq9_score == 0.0:
+            a_type = (ass.get("type") or "").upper()
+            if a_type in ("PHQ9", "PHQ-9") and phq9_score == 0.0:
                 phq9_score = float(ass.get("score", 0.0))
-            elif ass.get("type") == "GAD-7" and gad7_score == 0.0:
+            elif a_type in ("GAD7", "GAD-7") and gad7_score == 0.0:
                 gad7_score = float(ass.get("score", 0.0))
 
         # Timing
@@ -962,6 +1115,98 @@ def _get_game_recommendation_by_mood(uid):
         app.logger.warning(f"Random Forest recommendation failed: {e}")
         
     return default_game
+
+def _call_hosted_llm(user_msg: str, uid, history: list):
+    """
+    Optional cloud LLM layer for natural, context-aware chat on Render free tier.
+    Supports either:
+      - GEMINI_API_KEY (uses Google Gemini Flash REST API)
+      - GROQ_API_KEY or LLM_API_KEY + LLM_API_URL (OpenAI-compatible chat completions)
+    Returns {"reply": str, "model": str} or None if not configured / failed.
+    """
+    import requests as r_lib
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    custom_key = os.environ.get("LLM_API_KEY", "").strip()
+    custom_url = os.environ.get("LLM_API_URL", "").strip()
+    if not (gemini_key or groq_key or (custom_key and custom_url)):
+        return None
+
+    mood_context = ""
+    try:
+        from db import get_diary_entries
+        entries_map = get_diary_entries(uid)
+        if entries_map:
+            latest = sorted(entries_map.values(), key=lambda e: e.get("date", ""), reverse=True)[0]
+            m_name = _mood_number_to_name(latest.get("mood"))
+            snippet = (latest.get("text") or "")[:180].strip()
+            mood_context = f"\nRecent diary ({latest.get('date', 'recent')}): Mood={m_name}. Excerpt: \"{snippet}\""
+    except Exception:
+        pass
+
+    system_prompt = (
+        "You are ManoKart, a warm, empathetic mental wellness companion for Indian young adults & students. "
+        "Listen actively, validate feelings, and suggest 1 gentle, practical coping step (e.g., breathing, journaling, grounding game). "
+        "Keep replies concise (2-4 sentences). Never diagnose or prescribe medication. "
+        "Encourage professional help if distress seems persistent." + mood_context
+    )
+
+    recent_msgs = history[-6:] if history else []
+
+    try:
+        if gemini_key:
+            model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            contents = []
+            for m in recent_msgs:
+                role = "model" if m.get("role") == "assistant" else "user"
+                contents.append({"role": role, "parts": [{"text": str(m.get("content", ""))}]})
+            if not contents or contents[-1]["parts"][0]["text"] != user_msg:
+                contents.append({"role": "user", "parts": [{"text": user_msg}]})
+            res = r_lib.post(
+                url,
+                headers={"x-goog-api-key": gemini_key, "Content-Type": "application/json"},
+                json={
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": contents,
+                    "generationConfig": {"temperature": 0.7, "maxOutputTokens": 250},
+                },
+                timeout=15,
+            )
+            if res.status_code == 200:
+                cands = res.json().get("candidates", [])
+                if cands:
+                    text = cands[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+                    if text:
+                        return {"reply": text, "model": model}
+            return None
+
+        api_url = custom_url or "https://api.groq.com/openai/v1/chat/completions"
+        api_key = custom_key or groq_key
+        model = os.environ.get("LLM_MODEL", "openai/gpt-oss-20b")
+        messages = [{"role": "system", "content": system_prompt}]
+        for m in recent_msgs:
+            role = "assistant" if m.get("role") == "assistant" else "user"
+            messages.append({"role": role, "content": str(m.get("content", ""))})
+        if len(messages) == 1 or messages[-1]["content"] != user_msg:
+            messages.append({"role": "user", "content": user_msg})
+        res = r_lib.post(
+            api_url,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={"model": model, "messages": messages, "temperature": 0.7, "max_tokens": 250},
+            timeout=15,
+        )
+        if res.status_code == 200:
+            choices = res.json().get("choices", [])
+            if choices:
+                text = choices[0].get("message", {}).get("content", "").strip()
+                if text:
+                    return {"reply": text, "model": model}
+    except Exception as e:
+        app.logger.warning(f"Hosted LLM request failed, falling back: {e}")
+    return None
+
 
 def _process_chat_message(user_msg, uid, session_id="default"):
     import random
@@ -1043,7 +1288,7 @@ def _process_chat_message(user_msg, uid, session_id="default"):
                 if days_diff <= 1:
                     mood_num = latest.get("mood")
                     mood_name = _mood_number_to_name(mood_num)
-                    if mood_num in (4, 5):
+                    if mood_num in (1, 2):
                         tags = ", ".join([f"#{t}" for t in latest.get("tags", [])[:3]])
                         tags_str = f" tagged with {tags}" if tags else ""
                         time_word = "today" if days_diff == 0 else "yesterday"
@@ -1180,6 +1425,17 @@ def _process_chat_message(user_msg, uid, session_id="default"):
             return {"reply": reply, "source": "diary_lookup"}, 200
         except Exception as e:
             app.logger.warning(f"Diary lookup error: {e}")
+
+    # ── Step 6.4: Optional Hosted LLM (Gemini / Groq / OpenAI-compatible) ──
+    hosted_res = _call_hosted_llm(user_msg, uid, history)
+    if hosted_res and hosted_res.get("reply"):
+        reply = hosted_res["reply"]
+        _try_save_reply(reply)
+        return {
+            "reply": reply,
+            "source": "hosted_llm",
+            "model": hosted_res.get("model"),
+        }, 200
 
     # ── Step 6.5: Offline RAG + LLM (Llama 3.2 1B via Ollama) ──
     try:
@@ -1408,7 +1664,18 @@ def serve_audio(filename):
 
 
 @app.route("/api/uploads/<path:filename>")
+@login_required
 def serve_uploads(filename):
+    from werkzeug.utils import safe_join
+    uid = get_current_user_id()
+    role = get_user_role()
+    # Restrict vault evidence files to the owning user, therapists, or admins
+    if filename.startswith("vault_") and role not in ("therapist", "admin"):
+        parts = filename.split("_", 2)
+        if len(parts) < 2 or str(parts[1]) != str(uid):
+            return jsonify({"error": "Access denied."}), 403
+    if not safe_join(str(UPLOADS_DIR), filename):
+        return jsonify({"error": "Invalid filename."}), 400
     return send_from_directory(UPLOADS_DIR, filename)
 
 
@@ -1732,8 +1999,9 @@ def mood_forecast():
                 moods.append(float(m))
                 
         if not moods:
-            return jsonify({"mood_score": 3.0, "mood_name": "Calm", "emoji": "🙂"})
+            return jsonify({"mood_score": 3.0, "mood_name": "Calm", "emoji": "🙂", "trend": "stable", "mode": "default"})
             
+        mode = "rolling_avg"
         if len(moods) < 3:
             avg = sum(moods) / len(moods)
             pred_score = round(avg, 2)
@@ -1745,29 +2013,43 @@ def mood_forecast():
                 with torch.no_grad():
                     pred_norm = lstm_model(x_tensor).item()
                 pred_score = round(denormalize_mood(pred_norm), 2)
+                mode = "lstm"
             else:
-                avg = sum(moods) / len(moods)
+                recent = moods[-5:]
+                avg = sum(recent) / len(recent)
                 pred_score = round(avg, 2)
+
+        baseline = sum(moods[-3:]) / len(moods[-3:])
+        delta = pred_score - baseline
+        if delta >= 0.25:
+            trend = "improving"
+        elif delta <= -0.25:
+            trend = "dipping"
+        else:
+            trend = "stable"
                 
         rounded = int(round(pred_score))
         rounded = max(1, min(5, rounded))
         
+        # Matches DiaryApp.jsx, hub.html, and MOOD_LABELS (1=Anxious..5=Joyful)
         labels_map = {
-            1: {"name": "Excited", "emoji": "🌟"},
-            2: {"name": "Happy", "emoji": "😊"},
+            1: {"name": "Anxious", "emoji": "😐"},
+            2: {"name": "Sad", "emoji": "😔"},
             3: {"name": "Calm", "emoji": "🙂"},
-            4: {"name": "Sad", "emoji": "😔"},
-            5: {"name": "Anxious", "emoji": "😐"}
+            4: {"name": "Happy", "emoji": "😊"},
+            5: {"name": "Joyful", "emoji": "🌟"}
         }
         res = labels_map.get(rounded, {"name": "Calm", "emoji": "🙂"})
         return jsonify({
             "mood_score": pred_score,
             "mood_name": res["name"],
-            "emoji": res["emoji"]
+            "emoji": res["emoji"],
+            "trend": trend,
+            "mode": mode
         })
     except Exception as ex:
         app.logger.warning(f"Error in mood forecast API: {ex}")
-        return jsonify({"mood_score": 3.0, "mood_name": "Calm", "emoji": "🙂"})
+        return jsonify({"mood_score": 3.0, "mood_name": "Calm", "emoji": "🙂", "trend": "stable", "mode": "fallback"})
 
 # ── PDF export ────────────────────────────────────────────────
 MOOD_LABELS = {5: "Joyful", 4: "Happy", 3: "Calm", 2: "Sad", 1: "Anxious"}
@@ -1805,7 +2087,7 @@ def export_pdf():
                     textColor=colors.HexColor("#888780"), spaceAfter=12)
 
     story = [
-        Paragraph("ManoRakshak — My Diary", title_s),
+        Paragraph("ManoKart — My Diary", title_s),
         Paragraph("A record of your inner journey", sub_s),
         HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#9FE1CB"), spaceAfter=20),
     ]
@@ -1866,19 +2148,146 @@ def export_pdf():
 
     doc.build(story)
     buf.seek(0)
-    filename = f"manorakshak_diary_{date.today().isoformat()}.pdf"
+    filename = f"manokart_diary_{date.today().isoformat()}.pdf"
     return send_file(buf, mimetype="application/pdf",
                      as_attachment=True, download_name=filename)
+
+
+@app.route("/api/recap/weekly", methods=["GET"])
+@user_only
+def weekly_recap():
+    """Return a 7-day wellness recap comparing this week vs previous week."""
+    from datetime import timedelta
+    from collections import Counter
+    from db import get_diary_entries, get_user_assessments
+
+    uid = get_current_user_id()
+    today = date.today()
+    week_start = today - timedelta(days=6)
+    prev_start = week_start - timedelta(days=7)
+
+    entries_map = get_diary_entries(uid) or {}
+    this_week, prev_week = [], []
+    tag_counts = Counter()
+
+    for e in entries_map.values():
+        d_str = e.get("date", "")
+        try:
+            d_obj = datetime.strptime(d_str, "%Y-%m-%d").date()
+        except Exception:
+            continue
+        if week_start <= d_obj <= today:
+            this_week.append(e)
+            for t in (e.get("tags") or []):
+                if t:
+                    tag_counts[t] += 1
+        elif prev_start <= d_obj < week_start:
+            prev_week.append(e)
+
+    this_moods = [float(e["mood"]) for e in this_week if e.get("mood") is not None]
+    prev_moods = [float(e["mood"]) for e in prev_week if e.get("mood") is not None]
+    avg_mood = round(sum(this_moods) / len(this_moods), 2) if this_moods else None
+    prev_avg = round(sum(prev_moods) / len(prev_moods), 2) if prev_moods else None
+
+    if avg_mood is not None and prev_avg is not None:
+        delta = round(avg_mood - prev_avg, 2)
+        direction = "improving" if delta >= 0.2 else ("dipping" if delta <= -0.2 else "stable")
+    elif avg_mood is not None:
+        delta, direction = 0.0, "stable"
+    else:
+        delta, direction = None, "no_data"
+
+    assessments = get_user_assessments(uid) or []
+    latest_assessment = assessments[0] if assessments else None
+    top_tags = [{"tag": t, "count": c} for t, c in tag_counts.most_common(3)]
+
+    if not this_week:
+        takeaway = "Log a quick check-in or diary line this week to unlock your personalized mood recap."
+    elif direction == "improving":
+        takeaway = f"Your average mood rose by {delta:+.1f} compared to last week — keep nurturing what worked!"
+    elif direction == "dipping":
+        takeaway = "This week felt a bit heavier than last. Be gentle with yourself and try a 3-minute breathing game."
+    else:
+        takeaway = f"You checked in {len(this_week)} time(s) this week with a steady mood balance."
+
+    return jsonify({
+        "ok": True,
+        "entries_count": len(this_week),
+        "avg_mood": avg_mood,
+        "prev_avg_mood": prev_avg,
+        "delta": delta,
+        "direction": direction,
+        "top_tags": top_tags,
+        "latest_assessment": (
+            {
+                "type": latest_assessment.get("type"),
+                "score": latest_assessment.get("score"),
+                "severity": latest_assessment.get("severity"),
+            }
+            if latest_assessment else None
+        ),
+        "takeaway": takeaway,
+    })
 
 
 @app.route("/api/therapists", methods=["GET"])
 @user_only
 def get_therapists_api():
+    if not (ENABLE_THERAPIST_BOOKING or SHOW_MOCK_THERAPISTS):
+        return jsonify({"ok": True, "therapists": [], "mock_enabled": False, "booking_enabled": False})
     from db import get_therapists
     search = request.args.get("search", "").strip() or None
     specialization = request.args.get("specialization", "").strip() or None
-    results = get_therapists(search, specialization)
-    return jsonify({"ok": True, "therapists": results})
+    results = get_therapists(search, specialization, exclude_mock=not SHOW_MOCK_THERAPISTS)
+    return jsonify({"ok": True, "therapists": results, "mock_enabled": SHOW_MOCK_THERAPISTS, "booking_enabled": ENABLE_THERAPIST_BOOKING})
+
+
+@app.route("/api/therapists/waitlist", methods=["POST"])
+@user_only
+def therapist_waitlist_api():
+    from db import save_therapist_waitlist
+    uid = get_current_user_id()
+    body = request.get_json(force=True)
+    email = (body.get("email") or "").strip().lower()
+    concern = (body.get("preferred_concern") or "").strip()[:250]
+    mode = (body.get("mode") or "Online").strip()[:50]
+    if not email or "@" not in email:
+        return jsonify({"error": "Please enter a valid email address."}), 400
+    try:
+        save_therapist_waitlist(uid, email, concern, mode)
+        return jsonify({"ok": True, "msg": "You're on the early-access list! We'll notify you as soon as verified counselors go live."})
+    except Exception as e:
+        app.logger.error(f"Waitlist save error: {e}")
+        return jsonify({"error": "Could not save waitlist signup right now."}), 500
+
+
+@app.route("/api/therapists/apply", methods=["POST"])
+def therapist_apply_api():
+    from db import save_therapist_application
+    body = request.get_json(force=True)
+    full_name = (body.get("full_name") or "").strip()
+    email = (body.get("email") or "").strip().lower()
+    phone = (body.get("phone") or "").strip()
+    qualification = (body.get("qualification") or "").strip()
+    license_number = (body.get("license_number") or "").strip()
+    specialization = (body.get("specialization") or "").strip()
+    notes = (body.get("notes") or "").strip()
+    try:
+        experience_years = int(body.get("experience_years") or 0)
+    except Exception:
+        experience_years = 0
+
+    if not full_name or not email or "@" not in email or not qualification or not specialization:
+        return jsonify({"error": "Name, valid email, qualification, and specialization are required."}), 400
+    try:
+        save_therapist_application(
+            full_name, email, phone, qualification, license_number,
+            specialization, experience_years, notes
+        )
+        return jsonify({"ok": True, "msg": "Application received! We'll verify your credentials and reach out shortly."})
+    except Exception as e:
+        app.logger.error(f"Therapist application save error: {e}")
+        return jsonify({"error": "Could not submit application right now."}), 500
 
 
 @app.route("/api/appointments", methods=["POST"])
@@ -2105,8 +2514,14 @@ def voice_clone_settings():
 @app.route("/api/voice/tts", methods=["POST"])
 @user_only
 def voice_tts():
-    import win32com.client
-    import pythoncom
+    try:
+        import win32com.client
+        import pythoncom
+    except ImportError:
+        return jsonify({
+            "error": "Server-side SAPI5 TTS is only available on Windows. Use browser SpeechSynthesis instead.",
+            "use_browser_tts": True
+        }), 501
     import tempfile
     import os
     import math
@@ -2953,9 +3368,11 @@ Respond ONLY with the 4 bulleted preparation guidelines. Maintain a comforting, 
     try:
         # Request Llama 3.2 from the local Ollama API
         import requests as r_lib
+        ollama_host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+        ollama_model = os.environ.get("OLLAMA_LLM_MODEL", "llama3.2:1b")
         res = r_lib.post(
-            "http://127.0.0.1:11434/api/generate",
-            json={"model": "llama3.2:1b", "prompt": prompt, "stream": False},
+            f"{ollama_host}/api/generate",
+            json={"model": ollama_model, "prompt": prompt, "stream": False},
             timeout=15
         )
         if res.status_code == 200:
@@ -2971,7 +3388,7 @@ Respond ONLY with the 4 bulleted preparation guidelines. Maintain a comforting, 
 
 
 @app.route("/api/admin/analytics", methods=["GET"])
-@login_required
+@admin_only
 def admin_analytics_api():
     import mysql.connector
     from db import get_pool
@@ -3046,11 +3463,6 @@ def admin_analytics_api():
                     "active_alerts": alert_dict.get(cat, 0),
                     "payouts_completed": payout_dict.get(cat, 0.0)
                 })
-        else:
-            regional_data = [
-                {"state": "SC/ST Atrocity & Harassment", "district": "Stage: Investigation", "active_cases": 1, "active_alerts": 1, "payouts_completed": 225000.0},
-                {"state": "Witness Intimidation & Threat", "district": "Stage: Trial", "active_cases": 1, "active_alerts": 0, "payouts_completed": 0.0}
-            ]
             
         cursor.close()
         conn.close()
@@ -3074,13 +3486,13 @@ def admin_analytics_api():
 
 
 @app.route("/admin/dashboard")
-@login_required
+@admin_only
 def admin_dashboard_page():
     return send_from_directory(TEMPLATES_DIR, "admin_dashboard.html")
 
 
 @app.route("/api/victim/non-response-check", methods=["GET"])
-@login_required
+@admin_only
 def api_non_response_check():
     from db import get_silent_period_victims
     hours = request.args.get("hours", 48, type=int)
@@ -3183,10 +3595,38 @@ def api_nhaa_ivrs_simulate():
     })
 
 
+@app.route("/manifest.json")
+def pwa_manifest():
+    return send_from_directory(ROOT / "static", "manifest.json", mimetype="application/manifest+json")
+
+
+@app.route("/sw.js")
+def pwa_service_worker():
+    return send_from_directory(ROOT / "static", "sw.js", mimetype="application/javascript")
+
+
+@app.route("/.well-known/assetlinks.json")
+def android_assetlinks():
+    """Digital Asset Links for Google Play Trusted Web Activity (TWA) verification."""
+    package_name = os.environ.get("TWA_PACKAGE_NAME", "app.manokart.twa").strip()
+    raw_fps = os.environ.get("TWA_SHA256_FINGERPRINT", "").strip()
+    fingerprints = [fp.strip() for fp in raw_fps.split(",") if fp.strip()]
+    if not fingerprints:
+        return jsonify([])
+    return jsonify([{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": package_name,
+            "sha256_cert_fingerprints": fingerprints,
+        },
+    }])
+
+
 if __name__ == "__main__":
     validate_and_setup_ollama()
     print("\n" + "═" * 52)
-    print("  🌿 ManoRakshak Server")
+    print("  ManoKart Server")
     print("═" * 52)
     print(f"  Hub:      http://localhost:5000/")
     print(f"  Auth:     http://localhost:5000/auth")
@@ -3206,4 +3646,6 @@ if __name__ == "__main__":
     games = get_available_games()
     print(f"\n  {len(games)} game(s) found: {[g['slug'] for g in games] or 'none yet'}")
     print("═" * 52 + "\n")
-    app.run(debug=True, port=5000, host="0.0.0.0")
+    _port = int(os.environ.get("PORT", "5000"))
+    _debug = os.environ.get("FLASK_DEBUG", "false").lower() in ("1", "true", "yes")
+    app.run(debug=_debug, port=_port, host="0.0.0.0")

@@ -3,8 +3,12 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ManoRakshak.AI — Find Your Peace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ManoKart — Find Your Peace</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png" />
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png" />
+  <meta name="theme-color" content="#155E4E" />
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
     rel="stylesheet" />
@@ -795,9 +799,9 @@
   <div class="page">
     <!-- LEFT PANEL -->
     <aside class="panel-left">
-            <div class="logo-wrap" style="gap:10px; font-weight:700; font-size:1.25rem; color:var(--teal);">
-        <svg class="inline-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-        <span>ManoRakshak.AI</span>
+      <div class="logo-wrap" style="gap:10px; font-weight:700; font-size:1.25rem; color:var(--teal); display:flex; align-items:center;">
+        <img src="/static/manokart_logo.png" alt="ManoKart" style="width:36px; height:36px; border-radius:10px; object-fit:cover; box-shadow:0 3px 10px rgba(24,38,35,.15);" />
+        <span>ManoKart</span>
       </div>
 
       <div class="hero">
@@ -835,7 +839,7 @@
       </div>
 
       <div class="testimonial">
-        <div class="tq">ManoRakshak.AI helped me understand my anxiety patterns. The daily check-ins changed everything for
+        <div class="tq">ManoKart helped me understand my anxiety patterns. The daily check-ins changed everything for
           me.</div>
         <div class="ta">
           <div class="av">PS</div>
@@ -893,7 +897,7 @@
           </div>
           <div class="forgot-row"><a class="link-a" href="#" onclick="switchTab('forgot');return false">Forgot
               password?</a></div>
-          <button class="btn-submit" onclick="doLogin(event)">Sign in to ManoRakshak.AI</button>
+          <button class="btn-submit" onclick="doLogin(event)">Sign in to ManoKart</button>
           <div class="divider"><span>or continue with</span></div>
           <div class="socials">
             <button class="btn-social" onclick="showToast('Redirecting to Google…')">
@@ -1180,9 +1184,9 @@
         .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
         .then(({ ok, data }) => {
           if (ok && data.ok) { showToast('Welcome back, ' + data.user.name + '!'); setTimeout(() => window.location.href = '/', 800); }
-          else { showToast(data.error || 'Login failed'); b.textContent = 'Sign in to ManoRakshak.AI'; b.classList.remove('loading'); }
+          else { showToast(data.error || 'Login failed'); b.textContent = 'Sign in to ManoKart'; b.classList.remove('loading'); }
         })
-        .catch(() => { showToast('Network error'); b.textContent = 'Sign in to ManoRakshak.AI'; b.classList.remove('loading'); });
+        .catch(() => { showToast('Network error'); b.textContent = 'Sign in to ManoKart'; b.classList.remove('loading'); });
     }
 
     function doSignup(e) {
@@ -1199,7 +1203,7 @@
       fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, username: em.split('@')[0], full_name: (fn + ' ' + ln).trim(), password: pw, role: role }) })
         .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
         .then(({ ok, data }) => {
-          if (ok && data.ok) { showToast('Welcome to ManoRakshak.AI, ' + fn + '!'); setTimeout(() => window.location.href = '/', 800); }
+          if (ok && data.ok) { showToast('Welcome to ManoKart, ' + fn + '!'); setTimeout(() => window.location.href = '/', 800); }
           else { showToast(data.error || 'Signup failed'); b.textContent = 'Start my wellness journey'; b.classList.remove('loading'); }
         })
         .catch(() => { showToast('Network error'); b.textContent = 'Start my wellness journey'; b.classList.remove('loading'); });

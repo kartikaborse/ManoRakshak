@@ -574,7 +574,7 @@ function MindfulDiary() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
             <div>
               <a href="/" style={{ textDecoration: "none" }}>
-                <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: "#0F6E56", letterSpacing: "-0.3px" }}>🌿 My Little Sanctuary</h1>
+                <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: "#0F6E56", letterSpacing: "-0.3px" }}>ManoKart Diary</h1>
               </a>
               <p style={{ margin: "2px 0 0", fontSize: 13, color: "#5DCAA5", fontStyle: "italic" }}>A safe space, just for you</p>
             </div>

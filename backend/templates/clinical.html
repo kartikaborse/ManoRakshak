@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ManoRakshak.AI — Clinical Screening</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — Clinical Screening</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <meta name="theme-color" content="#155E4E"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -213,7 +218,7 @@
 <div class="page">
   <!-- Top Navbar -->
   <div class="topbar">
-    <a href="/" class="logo"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> ManoRakshak.AI</a>
+    <a href="/" class="mk-brand-mark"><img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/> ManoKart</a>
     <nav class="nav-pill">
       <div class="xp-nav" id="xp-nav" style="display:none">
         <span class="lv" id="nav-lv">Lv 1</span>
@@ -252,6 +257,7 @@
     <button class="tab-trigger active" onclick="switchTab('overview')">Overview</button>
     <button class="tab-trigger" onclick="switchTab('phq9')">Depression (PHQ-9)</button>
     <button class="tab-trigger" onclick="switchTab('gad7')">Anxiety (GAD-7)</button>
+    <button class="tab-trigger" onclick="switchTab('ghq12')">General Health (GHQ-12)</button>
     <button class="tab-trigger" onclick="switchTab('history')">Progress History</button>
   </div>
 
@@ -295,6 +301,25 @@
         </div>
         <button class="btn btn-primary" onclick="switchTab('gad7')">Begin GAD-7 Assessment →</button>
       </div>
+    </div>
+
+    <!-- GHQ-12 Card -->
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between">
+      <div>
+        <div class="card-title"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg> General Health Self-Check (GHQ-12)</div>
+        <p class="card-desc">The General Health Questionnaire-12 is a validated 12-question screening tool used to detect short-term psychological distress, sleep strain, focus, and daily functioning (Likert score 0–36).</p>
+        <div class="overview-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="last-ghq12-score">—</div>
+            <div class="stat-lbl">Last Score</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="font-size:1.1rem; line-height: 2.2" id="last-ghq12-severity">—</div>
+            <div class="stat-lbl">Last Check</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="switchTab('ghq12')">Begin GHQ-12 Assessment →</button>
     </div>
 
     <!-- Quick Info Box -->
@@ -354,6 +379,29 @@
     </div>
   </div>
 
+  <!-- 3B. GHQ-12 SCREENING FORM TAB PANE -->
+  <div class="tab-pane" id="pane-ghq12">
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between">
+        <span>General Health Screening (GHQ-12)</span>
+        <span style="font-size:.8rem; color:var(--hint); font-family:'Outfit',sans-serif; font-weight:400">Recently, compared to usual</span>
+      </div>
+      <p class="card-desc">Over the past few weeks, how much have you experienced the following? (0 = Least distress, 3 = Most distress)</p>
+      <form id="ghq12-form" onsubmit="submitForm(event, 'GHQ12')">
+        <div id="ghq12-questions-container"></div>
+        <div class="form-footer">
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="ghq12-progress"></div>
+            </div>
+            <span id="ghq12-progress-lbl" style="font-size:.8rem; color:var(--muted)">0/12 answered</span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="ghq12-submit-btn" disabled>Submit Assessment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 4. RESULTS SECTION (POPULATED DYNAMICALLY AFTER SUBMISSION) -->
   <div class="tab-pane" id="pane-results">
     <div class="card">
@@ -393,6 +441,7 @@
         <select class="select-dropdown" id="chart-filter" onchange="updateHistoryView()">
           <option value="PHQ9">Depression (PHQ-9)</option>
           <option value="GAD7">Anxiety (GAD-7)</option>
+          <option value="GHQ12">General Health (GHQ-12)</option>
         </select>
       </div>
       <p class="card-desc">Track your score variations over the past weeks to evaluate your self-care progress.</p>
@@ -425,7 +474,7 @@
     </div>
   </div>
 
-  <footer>ManoRakshak.AI &mdash; made with <span><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span> for your wellbeing</footer>
+  <footer>ManoKart &middot; <a href="/privacy" style="color:#155E4E;text-decoration:none;font-weight:600">Privacy &amp; Safety</a> &middot; <a href="/terms" style="color:#155E4E;text-decoration:none;font-weight:600">Terms</a></footer>
 </div>
 
 <!-- Toast element -->
@@ -457,7 +506,23 @@
     "Feeling afraid as if something awful might happen"
   ];
 
+  const GHQ12_QUESTIONS = [
+    "Have you been able to concentrate on whatever you're doing? (Reverse scored: 0 = Better than usual, 3 = Much less than usual)",
+    "Have you lost much sleep over worry?",
+    "Have you felt that you are playing a useful part in things? (0 = More so than usual, 3 = Much less useful)",
+    "Have you felt capable of making decisions about things? (0 = More so than usual, 3 = Much less capable)",
+    "Have you felt constantly under strain?",
+    "Have you felt you couldn't overcome your difficulties?",
+    "Have you been able to enjoy your normal day-to-day activities? (0 = More so than usual, 3 = Much less than usual)",
+    "Have you been able to face up to your problems? (0 = More so than usual, 3 = Much less able)",
+    "Have you been feeling unhappy and depressed?",
+    "Have you been losing confidence in yourself?",
+    "Have you been thinking of yourself as a worthless person?",
+    "Have you been feeling reasonably happy, all things considered? (0 = More so than usual, 3 = Much less than usual)"
+  ];
+
   const OPTION_TEXTS = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
+  const GHQ12_OPTION_TEXTS = ["Not at all / Better", "Same as usual", "Rather more / Less", "Much more / Much less"];
 
   let assessmentHistory = [];
 
@@ -501,7 +566,7 @@
         scoreSpan.textContent = `Score ${val}`;
         
         const textSpan = document.createElement("span");
-        textSpan.textContent = OPTION_TEXTS[val];
+        textSpan.textContent = (type === "GHQ12" ? GHQ12_OPTION_TEXTS : OPTION_TEXTS)[val];
         
         label.appendChild(scoreSpan);
         label.appendChild(textSpan);
@@ -544,7 +609,7 @@
     } else if (tabId === 'overview') {
       triggers[0].classList.add("active");
     } else if (tabId === 'history') {
-      triggers[3].classList.add("active");
+      triggers[triggers.length - 1].classList.add("active");
     }
     
     const pane = document.getElementById(`pane-${tabId}`);
@@ -623,7 +688,7 @@
     event.preventDefault();
     const form = document.getElementById(`${type.toLowerCase()}-form`);
     const answers = [];
-    const questionsLength = type === "PHQ9" ? 9 : 7;
+    const questionsLength = type === "PHQ9" ? 9 : (type === "GAD7" ? 7 : 12);
     
     for (let i = 0; i < questionsLength; i++) {
       const selected = form.querySelector(`input[name="${type.toLowerCase()}-q-${i}"]:checked`);
@@ -664,11 +729,12 @@
 
   function showResult(assessment) {
     const isPHQ9 = assessment.type === "PHQ9";
-    const maxScore = isPHQ9 ? 27 : 21;
+    const isGHQ12 = assessment.type === "GHQ12";
+    const maxScore = isPHQ9 ? 27 : (isGHQ12 ? 36 : 21);
     
     document.getElementById("result-score").textContent = assessment.score;
     document.getElementById("result-max").textContent = "/" + maxScore;
-    document.getElementById("result-type-lbl").textContent = `${isPHQ9 ? 'PHQ-9 Depression Check-in' : 'GAD-7 Anxiety Check-in'} completed`;
+    document.getElementById("result-type-lbl").textContent = `${isPHQ9 ? 'PHQ-9 Depression Check-in' : (isGHQ12 ? 'GHQ-12 General Health Check-in' : 'GAD-7 Anxiety Check-in')} completed`;
     
     const badge = document.getElementById("result-badge");
     badge.className = "severity-badge " + assessment.severity.toLowerCase().replace(" ", "-");
@@ -697,6 +763,26 @@
             <span class="bullet">1</span>
             <div>
               <strong>Maintain Positive Routines:</strong> Your score is in the minimal or mild range. Keep up your active habits, and continue tracking your progress every week.
+            </div>
+          </div>
+        `;
+      }
+    } else if (isGHQ12) {
+      if (assessment.score >= 16) {
+        html += `
+          <div class="rec-item">
+            <span class="bullet">1</span>
+            <div>
+              <strong>Prioritize Rest & Support:</strong> Your GHQ-12 score suggests elevated psychological distress. Consider booking a supportive conversation in our <a href="/therapists">Therapists Directory</a> and dialing back non-essential stressors this week.
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="rec-item">
+            <span class="bullet">1</span>
+            <div>
+              <strong>Keep Your Baseline Steady:</strong> Your general well-being score looks manageable. Continue regular sleep, movement, and check-ins to maintain balance.
             </div>
           </div>
         `;
@@ -770,6 +856,7 @@
   function updateOverviewCards() {
     const phq9s = assessmentHistory.filter(a => a.type === "PHQ9");
     const gad7s = assessmentHistory.filter(a => a.type === "GAD7");
+    const ghq12s = assessmentHistory.filter(a => a.type === "GHQ12");
     
     if (phq9s.length > 0) {
       const last = phq9s[0]; // sorted by taken_at DESC
@@ -782,6 +869,12 @@
       document.getElementById("last-gad7-score").textContent = last.score;
       document.getElementById("last-gad7-severity").textContent = last.severity;
       document.getElementById("last-gad7-severity").className = "stat-val severity-badge " + last.severity.toLowerCase().replace(" ", "-");
+    }
+    if (ghq12s.length > 0) {
+      const last = ghq12s[0];
+      document.getElementById("last-ghq12-score").textContent = last.score;
+      document.getElementById("last-ghq12-severity").textContent = last.severity;
+      document.getElementById("last-ghq12-severity").className = "stat-val severity-badge " + last.severity.toLowerCase().replace(" ", "-");
     }
   }
 
@@ -807,11 +900,14 @@
       const date = new Date(a.taken_at);
       const dateStr = date.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) + " at " + date.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
       
-      const typeStr = a.type === "PHQ9" ? "Depression (PHQ-9)" : "Anxiety (GAD-7)";
+      const typeStr = a.type === "PHQ9" ? "Depression (PHQ-9)" : (a.type === "GHQ12" ? "General Health (GHQ-12)" : "Anxiety (GAD-7)");
+      const rowMax = a.type === "PHQ9" ? 27 : (a.type === "GHQ12" ? 36 : 21);
       
       let actionRoute = "";
       if (a.type === "PHQ9") {
         actionRoute = a.score >= 10 ? `<a href="/therapists">Book Therapist</a>` : `<a href="/diary">Write Journal</a>`;
+      } else if (a.type === "GHQ12") {
+        actionRoute = a.score >= 16 ? `<a href="/therapists">Book Therapist</a>` : `<a href="/games">Play Calm Game</a>`;
       } else {
         actionRoute = a.score >= 5 ? `<a href="/music">Play Calm Music</a>` : `<a href="/diary">Write Journal</a>`;
       }
@@ -819,7 +915,7 @@
       tr.innerHTML = `
         <td><strong>${dateStr}</strong></td>
         <td>${typeStr}</td>
-        <td><strong style="color:var(--sage); font-size: 1.1rem">${a.score}</strong> <span style="font-size: .75rem; color: var(--hint)">/${a.type === 'PHQ9' ? 27 : 21}</span></td>
+        <td><strong style="color:var(--sage); font-size: 1.1rem">${a.score}</strong> <span style="font-size: .75rem; color: var(--hint)">/${rowMax}</span></td>
         <td><span class="severity-badge ${a.severity.toLowerCase().replace(" ", "-")}">${a.severity}</span></td>
         <td>${actionRoute}</td>
       `;
@@ -849,7 +945,7 @@
       return;
     }
     
-    const maxScore = type === "PHQ9" ? 27 : 21;
+    const maxScore = type === "PHQ9" ? 27 : (type === "GHQ12" ? 36 : 21);
     const paddingLeft = 40;
     const paddingRight = 20;
     const paddingTop = 20;
@@ -993,6 +1089,7 @@
   window.onload = async () => {
     buildQuestions(PHQ9_QUESTIONS, "PHQ9", "phq9-questions-container");
     buildQuestions(GAD7_QUESTIONS, "GAD7", "gad7-questions-container");
+    buildQuestions(GHQ12_QUESTIONS, "GHQ12", "ghq12-questions-container");
     
     updateXPNav();
     window.addEventListener('gameEngineSynced', updateXPNav);
@@ -1001,5 +1098,6 @@
     await loadHistory();
   };
 </script>
+<script src="/static/manokart-nav.js"></script>
 </body>
 </html>

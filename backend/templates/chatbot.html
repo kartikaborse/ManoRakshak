@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ManoRakshak.AI — Chat</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — Chat</title>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#f7fdf9,#fdf4f8);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
@@ -75,14 +78,14 @@
   <a href="/" class="back">← Back to hub</a>
   <div class="chat-wrap">
     <div class="chat-header">
-      <div style="font-size:2rem"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div>
+      <img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/>
       <div>
-        <h1>ManoRakshak.AI Companion</h1>
+        <h1>ManoKart Companion</h1>
         <p>I'm here to listen, always <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></p>
       </div>
     </div>
     <div class="messages" id="messages">
-      <div class="msg bot">Hello <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5-1.2.7-2 2-2 3.5a4 4 0 0 0 8 0c0-1.5-.8-2.8-2-3.5 1.2-.7 2-2 2-3.5a4 4 0 0 0-4-4z"/></svg> I'm your ManoRakshak.AI companion. How are you feeling today?</div>
+      <div class="msg bot">Hello, I'm your ManoKart companion. How are you feeling today?</div>
     </div>
     <div class="input-row">
       <input id="inp" type="text" placeholder="Share what's on your mind..." onkeydown="if(event.key==='Enter')send()"/>
@@ -130,5 +133,6 @@
       }
     }
   </script>
+<script src="/static/manokart-nav.js"></script>
 </body>
 </html>

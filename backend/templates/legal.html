@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — Privacy, Terms &amp; Safety</title>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --sage:#0F6E56;--sage-mid:#1D9E75;--sage-ghost:#E1F5EE;
+      --warm-white:#f9f8f4;--ink:#2C2C2A;--muted:#5F5E5A;--card-border:rgba(93,202,165,.22);
+    }
+    body{font-family:'Outfit',sans-serif;background:var(--warm-white);color:var(--ink);line-height:1.7;min-height:100vh}
+    .page{max-width:820px;margin:0 auto;padding:36px 24px 80px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .logo{font-family:'DM Serif Display',serif;font-size:1.45rem;color:var(--sage);text-decoration:none}
+    .nav-btn{padding:8px 18px;border-radius:99px;border:1.5px solid var(--card-border);background:#fff;color:var(--sage);text-decoration:none;font-size:.86rem;font-weight:500}
+    h1{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--ink);margin-bottom:8px}
+    .subtitle{color:var(--muted);font-size:.95rem;margin-bottom:28px}
+    .card{background:rgba(255,255,255,.88);border:1px solid var(--card-border);border-radius:20px;padding:24px 26px;margin-bottom:18px}
+    h2{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--sage);margin-bottom:10px}
+    p,li{color:var(--muted);font-size:.93rem}
+    ul{padding-left:20px;margin-top:8px}
+    li{margin-bottom:6px}
+    .alert{background:#FDEDEC;border:1px solid rgba(231,76,60,.25);border-radius:16px;padding:18px 20px;margin-bottom:22px;color:#78281F;font-size:.92rem}
+    .alert strong{color:#C0392B}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="/" class="mk-brand-mark"><img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/> ManoKart</a>
+      <a href="/" class="nav-btn">← Back to Hub</a>
+    </div>
+
+    <h1>{% if section == 'terms' %}Terms of Use{% else %}Privacy Policy & Safety{% endif %}</h1>
+    <p class="subtitle">Last updated: 2026 &mdash; Plain-language summary of how ManoKart protects you and your data.</p>
+
+    <div class="alert">
+      <strong>Important Safety & Medical Notice:</strong> ManoKart is a self-care and wellness companion — it is <strong>not</strong> a medical device, diagnosis, or emergency service. If you are in immediate distress or crisis, please call:
+      <strong>Tele-MANAS 14416</strong> (24×7 Govt. of India) &middot; <strong>iCALL 9152987821</strong> &middot; <strong>Vandrevala Foundation 9999 666 555</strong> &middot; <strong>Emergency 112</strong>.
+    </div>
+
+    <div class="card">
+      <h2>1. Data We Collect & Why</h2>
+      <p>We collect only what you intentionally enter to power your personal wellness space:</p>
+      <ul>
+        <li>Account info (name, email, username, securely hashed password).</li>
+        <li>Your mood check-ins, diary entries, tags, and photos you upload.</li>
+        <li>Self-assessment scores (PHQ-9, GAD-7, GHQ-12) and chat history to personalize reflections and trend forecasts.</li>
+        <li>Optional waitlist email or therapist partner application details if you submit them.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Your Consent & Data Rights (DPDP Act Aligned)</h2>
+      <ul>
+        <li>Your private journal entries and clinical scores are <strong>never sold</strong> or shared with advertisers.</li>
+        <li>You may export your diary anytime as a PDF from the Diary page.</li>
+        <li><strong>Account &amp; Data Deletion:</strong> You can permanently delete your account and all associated diary entries, mood logs, clinical assessments, and chat history anytime from <strong>Profile &rarr; Delete Account &amp; Data</strong> (or by contacting support with your registered email).</li>
+        <li>When an external AI provider is enabled to generate chat reflections, only minimal conversation context is sent over HTTPS to answer your prompt.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Acceptable Use & Platform Terms</h2>
+      <ul>
+        <li>You must be 18+ (or have parental/guardian consent) to create an account.</li>
+        <li>Self-assessment scores are informational screening tools only — always consult a qualified healthcare professional for diagnosis or treatment.</li>
+        <li>Therapists listed on the platform (when verified) act as independent licensed practitioners responsible for clinical care.</li>
+      </ul>
+    </div>
+  </div>
+<script src="/static/manokart-nav.js"></script>
+</body>
+</html>

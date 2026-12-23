@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ManoRakshak.AI — My Diary</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>ManoKart — My Diary</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <style>
@@ -32,7 +36,11 @@
   </script>
 </head>
 <body>
-  <div id="root"><div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:#5DCAA5;font-family:Georgia,serif">Loading your diary… 🌿</div></div>
+  <div style="position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between">
+    <a href="/" class="mk-brand-mark"><img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/> ManoKart</a>
+    <a href="/" style="font-size:.86rem;font-weight:600;color:#155E4E;text-decoration:none">← Back to Hub</a>
+  </div>
+  <div id="root"><div style="display:flex;align-items:center;justify-content:center;min-height:80vh;color:#155E4E;font-family:'DM Serif Display',serif">Loading your diary…</div></div>
   <script>
     const { useState, useEffect, useRef, useCallback } = React;
   </script>
@@ -41,5 +49,6 @@
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(React.createElement(MindfulDiary));
   </script>
+  <script src="/static/manokart-nav.js"></script>
 </body>
 </html>

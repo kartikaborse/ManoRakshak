@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>ManoRakshak.AI — Mindful Companion Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>ManoKart — Companion Chat</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" href="/static/manokart_logo.png"/>
+  <link rel="apple-touch-icon" href="/static/manokart_logo.png"/>
+  <meta name="theme-color" content="#155E4E"/>
+  <link rel="stylesheet" href="/static/manokart-theme.css"/>
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Talk to ManoRakshak.AI, your supportive mental health companion. Share your feelings, explore your mood trends, and get personalized wellness recommendations."/>
+  <meta name="description" content="Talk to ManoKart, your supportive mental health companion. Share your feelings, explore your mood trends, and get personalized wellness recommendations."/>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   
   <style>
@@ -474,59 +479,27 @@
 
   <main class="chat-container">
     <header class="chat-header">
-      <div class="header-emoji"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+      <img src="/static/manokart_logo.png" alt="ManoKart" class="mk-logo-img"/>
       <div class="chat-header-text">
-        <h1>ManoRakshak.AI Companion</h1>
-        <p>A safe, local space to reflect, pause, and talk.</p>
-      </div>
-      
-      <!-- Voice controls inside header -->
-      <div class="header-controls" style="margin-left: auto; display: flex; gap: 8px; align-items: center; position: relative; z-index: 15; flex-wrap: wrap;">
-        <select id="voiceSelect" class="voice-select" style="font-size: 0.8rem; padding: 8px 12px; border-radius: 99px; border: 1px solid var(--glass-border); background: white; outline: none; cursor: pointer; color: var(--primary-green); font-weight: 500; transition: all 0.2s ease;">
-          <option value="">Neutral voice</option>
-        </select>
-        <button onclick="openEnroll()" title="Add voice" style="background: rgba(255,255,255,0.7); border: 1px solid var(--glass-border); padding: 8px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--muted); transition: all 0.2s ease;">
-          <span style="font-size: 1.25rem; font-weight: 600; line-height: 1;">+</span>
-        </button>
-        <button id="voice-toggle-btn" onclick="toggleVoiceMode()" title="Toggle Voice Response" style="background: rgba(255,255,255,0.7); border: 1px solid var(--glass-border); padding: 8px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--muted); transition: all 0.2s ease;">
-          <svg id="voice-toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Speaker off (muted) icon -->
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-        <button onclick="openVoiceSettings()" title="Voice Settings" style="background: rgba(255,255,255,0.7); border: 1px solid var(--glass-border); padding: 8px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--muted); transition: all 0.2s ease;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
+        <h1>ManoKart Companion</h1>
+        <p>A safe space to reflect, pause, and talk.</p>
       </div>
     </header>
 
     <div class="messages-area" id="msg-area">
-      <div class="msg-bubble bot">Hello! <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5-1.2.7-2 2-2 3.5a4 4 0 0 0 8 0c0-1.5-.8-2.8-2-3.5 1.2-.7 2-2 2-3.5a4 4 0 0 0-4-4z"/></svg> I'm your wellness companion. How are you doing today? If you want to check your progress or play an activity, feel free to ask or click one of the tags below!</div>
+      <div class="msg-bubble bot">Hello! I'm your ManoKart companion. How are you doing today? Feel free to share what's on your mind or pick a prompt below.</div>
     </div>
 
     <div class="suggestions-row" id="suggestions">
-      <button class="suggestion-chip" onclick="clickSuggestion('Suggest a game')"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6"/><path d="m6 11 6-2 6 2"/></svg> Suggest a game</button>
-      <button class="suggestion-chip" onclick="clickSuggestion('How is my mood lately?')"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> How is my mood?</button>
-      <button class="suggestion-chip" onclick="clickSuggestion('Summarize my last diary entry')"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Summarize my diary</button>
-      <button class="suggestion-chip" onclick="clickSuggestion('Give me some tips to feel better')"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> Quick coping tips</button>
+      <button class="suggestion-chip" onclick="clickSuggestion('Suggest a game')">Suggest a game</button>
+      <button class="suggestion-chip" onclick="clickSuggestion('How is my mood lately?')">How is my mood?</button>
+      <button class="suggestion-chip" onclick="clickSuggestion('Summarize my last diary entry')">Summarize my diary</button>
+      <button class="suggestion-chip" onclick="clickSuggestion('Give me some tips to feel better')">Quick coping tips</button>
     </div>
 
     <footer class="input-area">
       <div class="input-wrapper" style="position: relative; display: flex; align-items: center;">
-        <input id="input-field" type="text" placeholder="Share what's on your mind..." onkeydown="if(event.key==='Enter')sendMessage()" style="padding-right: 50px;"/>
-        <button id="mic-btn" onclick="toggleVoiceRecording()" title="Voice Input" style="position: absolute; right: 12px; background: transparent; border: none; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; transition: all 0.2s ease; z-index: 10;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
-            <line x1="8" y1="23" x2="16" y2="23"></line>
-          </svg>
-        </button>
+        <input id="input-field" type="text" placeholder="Share what's on your mind..." onkeydown="if(event.key==='Enter')sendMessage()"/>
       </div>
       <button class="send-btn" onclick="sendMessage()">
         Send
@@ -648,8 +621,7 @@
     let cloneSeconds = 0;
     let cloneStream = null;
 
-    // Load initial settings on load
-    loadVoiceSettings();
+    // Voice controls removed from chat UI for now
 
     function createBubble(text, role) {
       const bubble = document.createElement('div');
@@ -1441,5 +1413,6 @@
       </footer>
     </div>
   </div>
+<script src="/static/manokart-nav.js"></script>
 </body>
 </html>
