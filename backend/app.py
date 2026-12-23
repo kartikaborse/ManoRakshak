@@ -479,6 +479,114 @@ def logout():
     return response
 
 
+def _get_google_oauth_config():
+    client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+    base_url = os.environ.get("APP_BASE_URL", "").strip().rstrip("/")
+    if not base_url and request:
+        base_url = request.host_url.rstrip("/")
+    redirect_uri = f"{base_url}/auth/google/callback"
+    return client_id, client_secret, redirect_uri
+
+
+@app.route("/api/auth/google/status")
+def google_oauth_status():
+    client_id, client_secret, _ = _get_google_oauth_config()
+    return jsonify({"enabled": bool(client_id and client_secret)})
+
+
+@app.route("/auth/google")
+def google_oauth_start():
+    from urllib.parse import urlencode
+    client_id, client_secret, redirect_uri = _get_google_oauth_config()
+    if not (client_id and client_secret):
+        return redirect("/auth?oauth_error=Google+Sign-In+is+not+configured+yet")
+
+    state = uuid.uuid4().hex
+    session["oauth_state"] = state
+    params = urlencode({
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    })
+    return redirect(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@app.route("/auth/google/callback")
+def google_oauth_callback():
+    import requests as r_lib
+    from urllib.parse import quote_plus
+    from db import get_user_by_email, create_user, query
+
+    err = request.args.get("error")
+    if err:
+        return redirect(f"/auth?oauth_error={quote_plus('Google sign-in was cancelled.')}")
+
+    state = request.args.get("state", "")
+    expected_state = session.pop("oauth_state", None)
+    if not state or not expected_state or state != expected_state:
+        return redirect(f"/auth?oauth_error={quote_plus('Invalid sign-in state. Please try again.')}")
+
+    code = request.args.get("code", "").strip()
+    client_id, client_secret, redirect_uri = _get_google_oauth_config()
+    if not code or not (client_id and client_secret):
+        return redirect(f"/auth?oauth_error={quote_plus('Missing authorization code.')}")
+
+    try:
+        token_res = r_lib.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "redirect_uri": redirect_uri,
+                "grant_type": "authorization_code",
+            },
+            timeout=10,
+        )
+        if token_res.status_code != 200:
+            app.logger.warning(f"Google token exchange failed: {token_res.text}")
+            return redirect(f"/auth?oauth_error={quote_plus('Could not verify Google sign-in.')}")
+
+        access_token = token_res.json().get("access_token")
+        info_res = r_lib.get(
+            "https://openidconnect.googleapis.com/v1/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=10,
+        )
+        if info_res.status_code != 200:
+            return redirect(f"/auth?oauth_error={quote_plus('Could not load Google profile.')}")
+
+        info = info_res.json()
+        email = (info.get("email") or "").strip().lower()
+        if not email or not info.get("email_verified"):
+            return redirect(f"/auth?oauth_error={quote_plus('Please use a verified Google email.')}")
+
+        user = get_user_by_email(email)
+        if not user:
+            full_name = (info.get("name") or email.split("@")[0]).strip()
+            base_un = re.sub(r"[^a-zA-Z0-9_]", "", email.split("@")[0]) or "user"
+            username = f"{base_un[:20]}_{uuid.uuid4().hex[:6]}"
+            random_pw = uuid.uuid4().hex + uuid.uuid4().hex
+            user = create_user(email, username, full_name, random_pw, role="user")
+        else:
+            query("UPDATE users SET last_active_date = NOW() WHERE id = %s", (user["id"],))
+
+        session["user_id"] = user["id"]
+        session["user_name"] = user.get("full_name") or user.get("username")
+        session["role"] = user.get("role", "user")
+
+        resp = redirect("/")
+        resp.set_cookie("manorakshak_user_id", str(user["id"]), max_age=30*24*60*60, httponly=False, samesite="Lax")
+        return resp
+    except Exception as e:
+        app.logger.error(f"Google OAuth callback error: {e}")
+        return redirect(f"/auth?oauth_error={quote_plus('Google sign-in failed. Please try again.')}")
+
+
 @app.route("/api/auth/me")
 def auth_me():
     if "user_id" not in session:

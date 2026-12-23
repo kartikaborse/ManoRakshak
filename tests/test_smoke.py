@@ -86,6 +86,13 @@ class ManoRakshakSmokeTests(unittest.TestCase):
         res = self.client.post("/api/therapists/apply", json={"full_name": ""})
         self.assertEqual(res.status_code, 400)
 
+    def test_google_oauth_routes(self):
+        res = self.client.get("/api/auth/google/status")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("enabled", res.get_json())
+        start = self.client.get("/auth/google")
+        self.assertEqual(start.status_code, 302)
+
 
 if __name__ == "__main__":
     unittest.main()
