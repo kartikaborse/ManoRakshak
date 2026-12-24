@@ -142,7 +142,10 @@ try:
     os.makedirs(nltk_data_dir, exist_ok=True)
     nltk.data.path.append(nltk_data_dir)
     for pkg in ["wordnet", "omw-1.4", "stopwords"]:
-        nltk.download(pkg, download_dir=nltk_data_dir, quiet=True)
+        try:
+            nltk.data.find(f"corpora/{pkg}")
+        except LookupError:
+            nltk.download(pkg, download_dir=nltk_data_dir, quiet=True)
     from nltk.stem import WordNetLemmatizer
     from nltk.corpus import stopwords as _sw
     _LEMMATIZER = WordNetLemmatizer()
