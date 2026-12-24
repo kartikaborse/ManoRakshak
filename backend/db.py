@@ -31,59 +31,75 @@ if os.environ.get("DB_SSL", "false").lower() in ("1", "true", "yes"):
     DB_CONFIG["ssl_disabled"] = False
 
 
+_launch_tables_checked = False
+_victim_tables_checked = False
+
+
 def get_pool():
     global _pool
     if _pool is None:
         _pool = pooling.MySQLConnectionPool(
             pool_name="manorakshak_pool",
-            pool_size=5,
+            pool_size=int(os.environ.get("DB_POOL_SIZE", "3")),
             pool_reset_session=True,
             **DB_CONFIG,
         )
-        ensure_victim_tables()
         ensure_launch_tables()
     return _pool
 
 
 def ensure_launch_tables():
     """Ensure consumer launch tables (waitlist & founding therapist applications) exist."""
+    global _launch_tables_checked
+    if _launch_tables_checked:
+        return
     try:
         conn = get_pool().get_connection()
         cur = conn.cursor()
-        cur.execute("""
-        CREATE TABLE IF NOT EXISTS therapist_waitlist (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            user_id INT NULL,
-            email VARCHAR(180) NOT NULL,
-            preferred_concern VARCHAR(255) DEFAULT NULL,
-            mode VARCHAR(50) DEFAULT 'Online',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-        """)
-        cur.execute("""
-        CREATE TABLE IF NOT EXISTS therapist_applications (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            full_name VARCHAR(200) NOT NULL,
-            email VARCHAR(180) NOT NULL,
-            phone VARCHAR(50) DEFAULT NULL,
-            qualification VARCHAR(200) NOT NULL,
-            license_number VARCHAR(120) DEFAULT NULL,
-            specialization VARCHAR(300) NOT NULL,
-            experience_years INT DEFAULT 0,
-            notes TEXT DEFAULT NULL,
-            status VARCHAR(40) DEFAULT 'Pending Review',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-        """)
+        cur.execute("SHOW TABLES LIKE 'therapist_waitlist'")
+        has_wl = cur.fetchone() is not None
+        cur.execute("SHOW TABLES LIKE 'therapist_applications'")
+        has_app = cur.fetchone() is not None
+        if not has_wl:
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS therapist_waitlist (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NULL,
+                email VARCHAR(180) NOT NULL,
+                preferred_concern VARCHAR(255) DEFAULT NULL,
+                mode VARCHAR(50) DEFAULT 'Online',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
+        if not has_app:
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS therapist_applications (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                full_name VARCHAR(200) NOT NULL,
+                email VARCHAR(180) NOT NULL,
+                phone VARCHAR(50) DEFAULT NULL,
+                qualification VARCHAR(200) NOT NULL,
+                license_number VARCHAR(120) DEFAULT NULL,
+                specialization VARCHAR(300) NOT NULL,
+                experience_years INT DEFAULT 0,
+                notes TEXT DEFAULT NULL,
+                status VARCHAR(40) DEFAULT 'Pending Review',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            """)
         conn.commit()
         cur.close()
         conn.close()
+        _launch_tables_checked = True
     except Exception as e:
         print(f"Warning ensuring launch tables: {e}")
 
 
 def ensure_victim_tables():
     """Ensure all Version 2 Victim Protection & Distress System tables exist."""
+    global _victim_tables_checked
+    if _victim_tables_checked:
+        return
     try:
         conn = get_pool().get_connection()
         cur = conn.cursor()
@@ -167,6 +183,7 @@ def ensure_victim_tables():
         """)
         conn.commit()
         conn.close()
+        _victim_tables_checked = True
     except Exception as e:
         print(f"Warning: ensure_victim_tables encountered error: {e}")
 
@@ -197,13 +214,29 @@ def query(sql, params=None, fetchone=False, fetchall=False):
 
 def create_user(email: str, username: str, full_name: str, password: str, role: str = 'user') -> dict:
     """Create a new user with a specified role. Returns user dict or raises Error."""
-    hashed = generate_password_hash(password)
-    uid = query(
-        """INSERT INTO users (email, username, full_name, hashed_password, role)
-           VALUES (%s, %s, %s, %s, %s)""",
-        (email, username, full_name, hashed, role),
-    )
-    return get_user_by_id(uid)
+    import uuid
+    hashed = generate_password_hash(password, method="pbkdf2:sha256:260000")
+    try:
+        uid = query(
+            """INSERT INTO users (email, username, full_name, hashed_password, role)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (email, username, full_name, hashed, role),
+        )
+    except Error:
+        # Handle username collision cleanly without failing signup
+        username = f"{username[:32]}_{uuid.uuid4().hex[:5]}"
+        uid = query(
+            """INSERT INTO users (email, username, full_name, hashed_password, role)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (email, username, full_name, hashed, role),
+        )
+    return {
+        "id": uid,
+        "email": email,
+        "username": username,
+        "full_name": full_name,
+        "role": role,
+    }
 
 
 def get_user_by_email(email: str) -> dict | None:
@@ -253,7 +286,7 @@ def update_user_profile(uid: int, full_name: str, username: str, avatar_emoji: s
 
 def update_user_password(uid: int, new_password_plain: str) -> bool:
     """Update user's password securely."""
-    hashed = generate_password_hash(new_password_plain)
+    hashed = generate_password_hash(new_password_plain, method="pbkdf2:sha256:260000")
     query(
         "UPDATE users SET hashed_password = %s WHERE id = %s",
         (hashed, uid),
