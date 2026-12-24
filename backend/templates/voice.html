@@ -151,7 +151,14 @@
 
   <!-- Recorder -->
   <div class="recorder-card fade-up">
-    <button class="mic-btn idle" id="mic-btn" onclick="toggleRecording()"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>️</button>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <select id="voice-lang" style="padding:6px 12px;border-radius:99px;border:1px solid var(--card-border);background:#fff;font-family:inherit;font-size:.8rem;color:var(--muted)">
+        <option value="en-IN">English (India)</option>
+        <option value="en-US">English (US)</option>
+        <option value="hi-IN">Hindi</option>
+      </select>
+    </div>
+    <button class="mic-btn idle" id="mic-btn" onclick="toggleRecording()">Mic</button>
     <div class="mic-label" id="mic-label">Tap to start recording</div>
     <div class="timer" id="timer" style="display:none">0:00</div>
     <div class="waveform-wrap" id="waveform-wrap">
@@ -161,7 +168,7 @@
 
   <!-- Playback -->
   <div class="playback-card" id="playback-card">
-    <button class="play-btn" id="play-btn" onclick="togglePlayback()">▶️</button>
+    <button class="play-btn" id="play-btn" onclick="togglePlayback()">Play</button>
     <div style="flex:1">
       <div style="font-weight:500;font-size:.9rem">Your recording</div>
       <div style="font-size:.78rem;color:var(--hint)" id="rec-duration">0:00</div>
@@ -171,8 +178,12 @@
 
   <!-- Transcript -->
   <div class="transcript-card fade-up">
-    <h3><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Transcription</h3>
-    <div class="transcript-text placeholder" id="transcript">Your words will appear here as you speak...</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">Transcription</h3>
+      <span id="transcribe-status" style="font-size:.78rem;color:var(--muted)"></span>
+    </div>
+    <textarea id="transcript" rows="4" oninput="onTranscriptEdit()" placeholder="Your words will appear here as you speak (or you can type/edit directly)..." style="width:100%;border:1px solid var(--card-border);border-radius:14px;padding:12px 14px;font-family:'Outfit',sans-serif;font-size:1rem;line-height:1.6;color:var(--ink);background:rgba(255,255,255,.7);resize:vertical;outline:none"></textarea>
+    <div id="interim-preview" style="font-size:.85rem;color:var(--hint);font-style:italic;margin-top:6px;min-height:18px"></div>
   </div>
 
   <!-- Emotion Analysis -->
@@ -337,15 +348,21 @@ async function startRecording() {
 
     mediaRecorder = new MediaRecorder(stream);
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-    mediaRecorder.onstop = () => {
-      audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+    mediaRecorder.onstop = async () => {
+      const mimeType = mediaRecorder.mimeType || 'audio/webm';
+      audioBlob = new Blob(audioChunks, { type: mimeType });
       audioUrl = URL.createObjectURL(audioBlob);
       audioPlayer = new Audio(audioUrl);
       document.getElementById('playback-card').classList.add('visible');
       document.getElementById('rec-duration').textContent = formatTime(seconds);
       document.getElementById('actions').style.display = 'flex';
-      document.getElementById('save-btn').disabled = !finalTranscript.trim();
       stream.getTracks().forEach(t => t.stop());
+
+      // Fallback to server-side Gemini transcription if live SpeechRecognition captured nothing
+      if (!finalTranscript.trim() && audioBlob.size > 0) {
+        await transcribeViaServer(audioBlob);
+      }
+      document.getElementById('save-btn').disabled = !getTranscriptText();
     };
     mediaRecorder.start(250);
 
@@ -354,7 +371,7 @@ async function startRecording() {
       recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = 'en-US';
+      recognition.lang = document.getElementById('voice-lang').value || 'en-IN';
       recognition.onresult = (e) => {
         interimTranscript = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -369,14 +386,23 @@ async function startRecording() {
         updateTranscript();
       };
       recognition.onerror = (e) => {
-        if (e.error !== 'no-speech') console.warn('Speech error:', e.error);
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          console.warn('Speech error:', e.error);
+          document.getElementById('transcribe-status').textContent = 'Using server transcription on stop...';
+        }
       };
       recognition.onend = () => {
         if (isRecording && recognition) {
           try { recognition.start(); } catch(e) {}
         }
       };
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (e) {
+        document.getElementById('transcribe-status').textContent = 'Using server transcription on stop...';
+      }
+    } else {
+      document.getElementById('transcribe-status').textContent = 'Will transcribe after you stop recording';
     }
 
     initWaveform(stream);
@@ -385,7 +411,9 @@ async function startRecording() {
 
     const btn = document.getElementById('mic-btn');
     btn.className = 'mic-btn recording';
-    btn.textContent = '⏹️';
+    btn.textContent = 'Stop';
+    btn.style.fontSize = '1.05rem';
+    btn.style.fontWeight = '700';
     document.getElementById('mic-label').textContent = 'Recording... tap to stop';
 
   } catch (err) {
@@ -396,24 +424,59 @@ async function startRecording() {
 
 function stopRecording() {
   isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
   if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-  if (recognition) { recognition.stop(); recognition = null; }
   stopTimer();
   stopWaveform();
   speechRate = seconds > 0 ? Math.round((wordCount / seconds) * 60) : 0;
 
   const btn = document.getElementById('mic-btn');
   btn.className = 'mic-btn idle';
-  btn.innerHTML = '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>️';
+  btn.textContent = 'Mic';
+  btn.style.fontSize = '1.05rem';
+  btn.style.fontWeight = '700';
   document.getElementById('mic-label').textContent = 'Recording complete';
+}
+
+function getTranscriptText() {
+  return (document.getElementById('transcript').value || '').trim();
+}
+
+function onTranscriptEdit() {
+  finalTranscript = document.getElementById('transcript').value;
+  const text = finalTranscript.trim();
+  wordCount = text ? text.split(/\s+/).length : 0;
+  document.getElementById('save-btn').disabled = !text;
+  if (text) document.getElementById('actions').style.display = 'flex';
+}
+
+async function transcribeViaServer(blob) {
+  const statusEl = document.getElementById('transcribe-status');
+  statusEl.textContent = 'Transcribing audio...';
+  try {
+    const fd = new FormData();
+    fd.append('audio', blob, 'recording.webm');
+    const res = await fetch('/api/voice/transcribe', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.ok && data.text) {
+      finalTranscript = data.text + ' ';
+      updateTranscript();
+      wordCount = data.text.trim().split(/\s+/).length;
+      speechRate = seconds > 0 ? Math.round((wordCount / seconds) * 60) : 0;
+      statusEl.textContent = 'Transcribed';
+    } else {
+      statusEl.textContent = 'Could not auto-transcribe — you can type below';
+    }
+  } catch (e) {
+    statusEl.textContent = 'Transcription offline — you can type below';
+  }
 }
 
 function updateTranscript() {
   const el = document.getElementById('transcript');
-  if (finalTranscript || interimTranscript) {
-    el.classList.remove('placeholder');
-    el.innerHTML = finalTranscript + (interimTranscript ? `<span class="interim">${interimTranscript}</span>` : '');
-  }
+  el.value = finalTranscript.trim();
+  document.getElementById('interim-preview').textContent = interimTranscript ? ('Listening: ' + interimTranscript) : '';
+  document.getElementById('save-btn').disabled = !el.value.trim();
 }
 
 function formatTime(s) {
@@ -427,13 +490,13 @@ function togglePlayback() {
   const btn = document.getElementById('play-btn');
   if (isPlaying) {
     audioPlayer.pause();
-    btn.textContent = '▶️';
+    btn.textContent = 'Play';
     isPlaying = false;
   } else {
     audioPlayer.play();
-    btn.textContent = '⏸️';
+    btn.textContent = 'Pause';
     isPlaying = true;
-    audioPlayer.onended = () => { btn.textContent = '▶️'; isPlaying = false; };
+    audioPlayer.onended = () => { btn.textContent = 'Play'; isPlaying = false; };
   }
 }
 
@@ -447,8 +510,8 @@ function discardRecording() {
 
 // ── Emotion Analysis ──
 async function analyzeEmotion() {
-  const text = finalTranscript.trim();
-  if (!text) { showToast('Record something first <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>️'); return; }
+  const text = getTranscriptText();
+  if (!text) { showToast('Record or type something first'); return; }
 
   try {
     const res = await fetch('/api/voice/analyze', {
@@ -516,10 +579,10 @@ function getAvgVolume() {
 
 // ── Save to Diary ──
 async function saveToDiary() {
-  const text = finalTranscript.trim();
-  if (!text) { showToast('Nothing to save — record first <svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>️'); return; }
+  const text = getTranscriptText();
+  if (!text) { showToast('Nothing to save — record or type first'); return; }
   const today = new Date().toISOString().split('T')[0];
-  const prefix = '<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>️ Voice Journal:\n\n';
+  const prefix = 'Voice Journal:\n\n';
 
   try {
     const res = await fetch(`/api/entries/${today}`, {
@@ -563,8 +626,9 @@ function resetAll() {
   speechRate = 0;
   pitchSamples = [];
   volumeSamples = [];
-  document.getElementById('transcript').innerHTML = 'Your words will appear here as you speak...';
-  document.getElementById('transcript').classList.add('placeholder');
+  document.getElementById('transcript').value = '';
+  document.getElementById('interim-preview').textContent = '';
+  document.getElementById('transcribe-status').textContent = '';
   document.getElementById('emotion-card').classList.remove('visible');
   document.getElementById('actions').style.display = 'none';
   document.getElementById('timer').style.display = 'none';

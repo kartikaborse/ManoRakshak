@@ -1794,6 +1794,62 @@ def serve_uploads(filename):
 #  VOICE JOURNAL API
 # ══════════════════════════════════════════════════════════════
 
+@app.route("/api/voice/transcribe", methods=["POST"])
+@user_only
+def voice_transcribe():
+    """Server-side audio transcription fallback via Gemini (for mobile/unsupported browsers)."""
+    import base64
+    import requests as r_lib
+
+    if "audio" not in request.files:
+        return jsonify({"error": "No audio file provided."}), 400
+
+    audio_file = request.files["audio"]
+    audio_bytes = audio_file.read()
+    if not audio_bytes:
+        return jsonify({"error": "Empty audio recording."}), 400
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not gemini_key:
+        return jsonify({"ok": False, "text": "", "error": "Server transcription not configured."}), 200
+
+    mime_type = (audio_file.mimetype or "audio/webm").split(";")[0].strip()
+    if not mime_type.startswith("audio/"):
+        mime_type = "audio/webm"
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    b64_audio = base64.b64encode(audio_bytes).decode("ascii")
+
+    try:
+        res = r_lib.post(
+            url,
+            headers={"x-goog-api-key": gemini_key, "Content-Type": "application/json"},
+            json={
+                "contents": [{
+                    "role": "user",
+                    "parts": [
+                        {"text": "Transcribe the spoken words in this audio accurately as plain text. Return ONLY the transcript, with no extra commentary. If no speech is audible, return an empty string."},
+                        {"inlineData": {"mimeType": mime_type, "data": b64_audio}},
+                    ],
+                }],
+                "generationConfig": {"temperature": 0.1, "maxOutputTokens": 500},
+            },
+            timeout=25,
+        )
+        if res.status_code == 200:
+            cands = res.json().get("candidates", [])
+            text = ""
+            if cands:
+                text = cands[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+            return jsonify({"ok": True, "text": text, "source": "gemini"})
+        app.logger.warning(f"Gemini audio transcribe error {res.status_code}: {res.text[:200]}")
+        return jsonify({"ok": False, "text": "", "error": "Could not transcribe audio."}), 200
+    except Exception as e:
+        app.logger.warning(f"Voice transcribe error: {e}")
+        return jsonify({"ok": False, "text": "", "error": "Transcription request failed."}), 200
+
+
 @app.route("/api/voice/analyze", methods=["POST"])
 @user_only
 def voice_analyze():
