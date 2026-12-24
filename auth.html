@@ -1169,7 +1169,7 @@
       fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, password: pw }) })
         .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
         .then(({ ok, data }) => {
-          if (ok && data.ok) { showToast('Welcome back, ' + data.user.name + '!'); setTimeout(() => window.location.href = '/', 800); }
+          if (ok && data.ok) { showToast('Welcome back, ' + data.user.name + '!'); setTimeout(() => window.location.href = '/', 250); }
           else { showToast(data.error || 'Login failed'); b.textContent = 'Sign in to ManoKart'; b.classList.remove('loading'); }
         })
         .catch(() => { showToast('Network error'); b.textContent = 'Sign in to ManoKart'; b.classList.remove('loading'); });
@@ -1189,7 +1189,7 @@
       fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, username: em.split('@')[0], full_name: (fn + ' ' + ln).trim(), password: pw, role: role }) })
         .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
         .then(({ ok, data }) => {
-          if (ok && data.ok) { showToast('Welcome to ManoKart, ' + fn + '!'); setTimeout(() => window.location.href = '/', 800); }
+          if (ok && data.ok) { showToast('Welcome to ManoKart, ' + fn + '!'); setTimeout(() => window.location.href = '/', 250); }
           else { showToast(data.error || 'Signup failed'); b.textContent = 'Start my wellness journey'; b.classList.remove('loading'); }
         })
         .catch(() => { showToast('Network error'); b.textContent = 'Start my wellness journey'; b.classList.remove('loading'); });
