@@ -1922,13 +1922,13 @@ def music_recommend():
     mood = request.args.get("mood", "calm").lower()
     playlists = {
         "anxious":  {"title": "Calming & Grounding",  "spotify_uri": "37i9dQZF1DX4sWSpwq3LiO", "hindi_spotify_uri": "37i9dQZF1DWSwxyU5zGZYe"},
-        "sad":      {"title": "Gentle Comfort",       "spotify_uri": "37i9dQZF1DX7qK8ma5wgG1", "hindi_spotify_uri": "4m2fG85s2O4u46YVp8lK0m"},
-        "stressed": {"title": "Stress Relief",        "spotify_uri": "37i9dQZF1DX1tuUkMEdloZ", "hindi_spotify_uri": "7AWh76kNnD02RzHFJ4JDyI"},
+        "sad":      {"title": "Gentle Comfort",       "spotify_uri": "37i9dQZF1DX7qK8ma5wgG1", "hindi_spotify_uri": "2dVjtAQEhkPPoR768Y85as"},
+        "stressed": {"title": "Stress Relief",        "spotify_uri": "37i9dQZF1DWZeKCadgRdKQ", "hindi_spotify_uri": "7AWh76kNnD02RzHFJ4JDyI"},
         "angry":    {"title": "Release & Channel",    "spotify_uri": "37i9dQZF1DX1s9knjP51Oa", "hindi_spotify_uri": "37i9dQZF1DWXLeA8Omikj7"},
-        "calm":     {"title": "Sustain Your Peace",   "spotify_uri": "37i9dQZF1DX9uKNf5jGX6m", "hindi_spotify_uri": "37i9dQZF1DWY2284zR0PzP"},
+        "calm":     {"title": "Sustain Your Peace",   "spotify_uri": "37i9dQZF1DX9uKNf5jGX6m", "hindi_spotify_uri": "508FujAJBn0V3NypawFM8p"},
         "happy":    {"title": "Keep the Joy Going",   "spotify_uri": "37i9dQZF1DXdPec7aLTmlC", "hindi_spotify_uri": "37i9dQZF1DX0XUfTFmNBRM"},
-        "neutral":  {"title": "Discover Your Mood",   "spotify_uri": "37i9dQZF1DX4WYpdgoIcn6", "hindi_spotify_uri": "37i9dQZF1DWY2284zR0PzP"},
-        "lonely":   {"title": "You're Not Alone",     "spotify_uri": "37i9dQZF1DX2pSTOxoPbx9", "hindi_spotify_uri": "37i9dQZF1DX621LhR06P9m"},
+        "neutral":  {"title": "Discover Your Mood",   "spotify_uri": "37i9dQZF1DX4WYpdgoIcn6", "hindi_spotify_uri": "7AWh76kNnD02RzHFJ4JDyI"},
+        "lonely":   {"title": "You're Not Alone",     "spotify_uri": "37i9dQZF1DX2pSTOxoPbx9", "hindi_spotify_uri": "2dVjtAQEhkPPoR768Y85as"},
     }
     data = playlists.get(mood, playlists["calm"])
     return jsonify({"mood": mood, **data})

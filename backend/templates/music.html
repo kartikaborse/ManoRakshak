@@ -147,14 +147,14 @@
 
 <script>
 const MOODS = [
-  { key:'anxious',  emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>', label:'Anxious',  color:'#7C3AED' },
-  { key:'sad',      emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>️', label:'Sad',      color:'#378ADD' },
-  { key:'stressed', emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>', label:'Stressed', color:'#E74C3C' },
-  { key:'angry',    emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3.5z"/></svg>', label:'Angry',    color:'#D35400' },
-  { key:'calm',     emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>', label:'Calm',     color:'#1D9E75' },
-  { key:'happy',    emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>️', label:'Happy',    color:'#EF9F27' },
-  { key:'neutral',  emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>', label:'Neutral',  color:'#888780' },
-  { key:'lonely',   emoji:'<svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', label:'Lonely',   color:'#6C5CE7' },
+  { key:'anxious',  label:'Anxious',  color:'#7C3AED' },
+  { key:'sad',      label:'Sad',      color:'#378ADD' },
+  { key:'stressed', label:'Stressed', color:'#E74C3C' },
+  { key:'angry',    label:'Angry',    color:'#D35400' },
+  { key:'calm',     label:'Calm',     color:'#1D9E75' },
+  { key:'happy',    label:'Happy',    color:'#EF9F27' },
+  { key:'neutral',  label:'Neutral',  color:'#888780' },
+  { key:'lonely',   label:'Lonely',   color:'#6C5CE7' },
 ];
 
 const PLAYLISTS = {
@@ -162,15 +162,15 @@ const PLAYLISTS = {
     title: "Calming & Grounding",
     spotify: [
       { name:"Peaceful Piano", desc:"Gentle piano to quiet anxious thoughts", uri:"37i9dQZF1DX4sWSpwq3LiO", height:152, lang:"english" },
-      { name:"Calm Vibes", desc:"Ambient soundscapes for deep relaxation", uri:"37i9dQZF1DX3Oj1hKhQRg0", height:152, lang:"english" },
+      { name:"Peaceful Meditation", desc:"Ambient soundscapes for deep relaxation", uri:"37i9dQZF1DX9uKNf5jGX6m", height:152, lang:"english" },
       { name:"Bollywood Acoustic", desc:"Stripped-down, soulful Bollywood tunes for peace of mind", uri:"37i9dQZF1DWSwxyU5zGZYe", height:152, lang:"hindi" },
       { name:"Hindi Lofi Chill", desc:"Soft Bollywood lofi beats to soothe an anxious mind", uri:"2dVjtAQEhkPPoR768Y85as", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"3-Hour Anxiety Relief Music", desc:"Calming frequencies for peace of mind", url:"https://music.youtube.com/search?q=anxiety+relief+calming+music", lang:"english" },
-      { title:"Nature Sounds for Anxiety", desc:"Forest rain, ocean waves & birdsong", url:"https://music.youtube.com/search?q=nature+sounds+anxiety+relief", lang:"english" },
-      { title:"Hindi Peaceful Flute Music", desc:"Indian classical flute for anxiety relief and grounding", url:"https://music.youtube.com/search?q=hindi+peaceful+flute+music", lang:"hindi" },
-      { title:"Bollywood Slowed Reverb Chill Mix", desc:"Calming slowed and reverb Hindi songs for deep breathing", url:"https://music.youtube.com/search?q=bollywood+slowed+reverb+chill+mix", lang:"hindi" },
+      { title:"3-Hour Anxiety Relief Music", desc:"Full-length calming frequencies for peace of mind", url:"https://www.youtube.com/results?search_query=anxiety+relief+calming+music+full+playlist", lang:"english" },
+      { title:"Nature Sounds for Anxiety", desc:"Full forest rain, ocean waves & birdsong mixes", url:"https://www.youtube.com/results?search_query=nature+sounds+anxiety+relief+full+hours", lang:"english" },
+      { title:"Hindi Peaceful Flute Music", desc:"Full Indian classical flute sessions for grounding", url:"https://www.youtube.com/results?search_query=hindi+peaceful+flute+music+full+playlist", lang:"hindi" },
+      { title:"Bollywood Slowed & Reverb Chill Mix", desc:"Full calming slowed Hindi songs for deep breathing", url:"https://www.youtube.com/results?search_query=bollywood+slowed+reverb+chill+mix+full+songs", lang:"hindi" },
     ]
   },
   sad: {
@@ -178,29 +178,29 @@ const PLAYLISTS = {
     spotify: [
       { name:"Sad Songs", desc:"Sometimes you need to feel it to heal it", uri:"37i9dQZF1DX7qK8ma5wgG1", height:152, lang:"english" },
       { name:"Life Sucks", desc:"When you need music that understands", uri:"37i9dQZF1DX3YSRoSdA634", height:152, lang:"english" },
-      { name:"Hindi Sad Songs", desc:"Emotional and cathartic Hindi tracks to let feelings flow", uri:"4m2fG85s2O4u46YVp8lK0m", height:152, lang:"hindi" },
-      { name:"Filmi Ghazals", desc:"Soulful Urdu ghazals and classic film songs", uri:"37i9dQZF1DX621LhR06P9m", height:152, lang:"hindi" },
+      { name:"Hindi Lofi Chill", desc:"Emotional and cathartic Hindi lofi tracks", uri:"2dVjtAQEhkPPoR768Y85as", height:152, lang:"hindi" },
+      { name:"Hindi Chill Vibes", desc:"Soulful acoustic Bollywood comfort songs", uri:"7AWh76kNnD02RzHFJ4JDyI", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Healing Sad Music", desc:"Instrumental pieces for emotional release", url:"https://music.youtube.com/search?q=healing+sad+instrumental+music", lang:"english" },
-      { title:"Comfort Songs Playlist", desc:"Songs that feel like a warm hug", url:"https://music.youtube.com/search?q=comfort+songs+when+sad", lang:"english" },
-      { title:"Heartbroken Arijit Singh Songs", desc:"Soul-stirring sad songs to help you release pain", url:"https://music.youtube.com/search?q=heartbroken+arijit+singh+songs", lang:"hindi" },
-      { title:"Soulful Sad Ghazals", desc:"Nostalgic and emotional ghazals of Jagjit Singh", url:"https://music.youtube.com/search?q=soulful+sad+ghazals+jagjit+singh", lang:"hindi" },
+      { title:"Healing Sad Music", desc:"Full instrumental pieces for emotional release", url:"https://www.youtube.com/results?search_query=healing+sad+instrumental+music+full+playlist", lang:"english" },
+      { title:"Comfort Songs Playlist", desc:"Full songs that feel like a warm hug", url:"https://www.youtube.com/results?search_query=comfort+songs+when+sad+full+playlist", lang:"english" },
+      { title:"Soulful Arijit Singh Comfort Mix", desc:"Full soul-stirring Hindi songs to help release emotion", url:"https://www.youtube.com/results?search_query=arijit+singh+soothing+full+songs+jukebox", lang:"hindi" },
+      { title:"Classic Jagjit Singh Ghazals", desc:"Full nostalgic and calming ghazals", url:"https://www.youtube.com/results?search_query=jagjit+singh+ghazals+full+songs+jukebox", lang:"hindi" },
     ]
   },
   stressed: {
     title: "Stress Relief",
     spotify: [
-      { name:"Stress Relief", desc:"Unwind and release tension", uri:"37i9dQZF1DX1tuUkMEdloZ", height:152, lang:"english" },
       { name:"Deep Focus", desc:"Music for concentration and calm", uri:"37i9dQZF1DWZeKCadgRdKQ", height:152, lang:"english" },
+      { name:"Peaceful Piano", desc:"Unwind and release tension", uri:"37i9dQZF1DX4sWSpwq3LiO", height:152, lang:"english" },
       { name:"Hindi Chill Vibes", desc:"Chill and acoustic Bollywood songs to release tension", uri:"7AWh76kNnD02RzHFJ4JDyI", height:152, lang:"hindi" },
       { name:"Bollywood Acoustic", desc:"Gentle acoustic tones to soothe your senses", uri:"37i9dQZF1DWSwxyU5zGZYe", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Stress Relief Meditation", desc:"Guided soundscapes for unwinding", url:"https://music.youtube.com/search?q=stress+relief+meditation+music", lang:"english" },
-      { title:"Lo-fi Study Beats", desc:"Gentle beats for a calmer mind", url:"https://music.youtube.com/search?q=lofi+study+beats+stress+relief", lang:"english" },
-      { title:"Indian Classical Sitar & Flute", desc:"Meditative classical strings and wind for stress relief", url:"https://music.youtube.com/search?q=indian+classical+sitar+flute+meditation", lang:"hindi" },
-      { title:"Lo-fi Bollywood Chill Beats", desc:"Slowed lofi versions of serene Bollywood favorites", url:"https://music.youtube.com/search?q=lofi+bollywood+chill+beats", lang:"hindi" },
+      { title:"Stress Relief Meditation", desc:"Full guided soundscapes for unwinding", url:"https://www.youtube.com/results?search_query=stress+relief+meditation+music+full", lang:"english" },
+      { title:"Lo-fi Study & Focus Beats", desc:"Full gentle beats for a calmer mind", url:"https://www.youtube.com/results?search_query=lofi+study+beats+stress+relief+full", lang:"english" },
+      { title:"Indian Classical Sitar & Flute", desc:"Full meditative classical strings and wind", url:"https://www.youtube.com/results?search_query=indian+classical+sitar+flute+meditation+full", lang:"hindi" },
+      { title:"Lo-fi Bollywood Chill Beats", desc:"Full slowed lofi versions of serene Bollywood favorites", url:"https://www.youtube.com/results?search_query=lofi+bollywood+chill+beats+full+playlist", lang:"hindi" },
     ]
   },
   angry: {
@@ -209,28 +209,28 @@ const PLAYLISTS = {
       { name:"Release Rage", desc:"Let it out through powerful music", uri:"37i9dQZF1DX1s9knjP51Oa", height:152, lang:"english" },
       { name:"Walk It Off", desc:"Moving beats to burn off frustration", uri:"37i9dQZF1DX7KNKjOK0o75", height:152, lang:"english" },
       { name:"Hot Hits Hindi", desc:"High energy, fast-paced Bollywood tracks to sweat it out", uri:"37i9dQZF1DWXLeA8Omikj7", height:152, lang:"hindi" },
-      { name:"Hot Hits Punjabi", desc:"High-voltage Punjabi bangers to channel your energy", uri:"37i9dQZF1DX0AQ7rqJ9Nu7", height:152, lang:"hindi" },
+      { name:"Bollywood Butter", desc:"Upbeat Bollywood rhythms to reset your mood", uri:"37i9dQZF1DX0XUfTFmNBRM", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Anger Release Music", desc:"Intense tracks for cathartic release", url:"https://music.youtube.com/search?q=anger+release+cathartic+music", lang:"english" },
-      { title:"Workout Energy Mix", desc:"Channel anger into productive energy", url:"https://music.youtube.com/search?q=intense+workout+energy+music", lang:"english" },
-      { title:"High Energy Punjabi Gym Hits", desc:"Pumping Punjabi tracks for working off stress and anger", url:"https://music.youtube.com/search?q=high+energy+punjabi+gym+hits", lang:"hindi" },
-      { title:"Powerful Bollywood Rock & Rap", desc:"Intense, hard-hitting Hindi rock and rap tracks", url:"https://music.youtube.com/search?q=powerful+bollywood+rock+rap+songs", lang:"hindi" },
+      { title:"Anger Release Music", desc:"Full intense tracks for cathartic release", url:"https://www.youtube.com/results?search_query=anger+release+cathartic+music+full+playlist", lang:"english" },
+      { title:"Workout Energy Mix", desc:"Full tracks to channel anger into productive energy", url:"https://www.youtube.com/results?search_query=workout+energy+music+full+mix", lang:"english" },
+      { title:"High Energy Punjabi Workout Mix", desc:"Full pumping Punjabi tracks to work off stress", url:"https://www.youtube.com/results?search_query=high+energy+punjabi+workout+full+songs+mix", lang:"hindi" },
+      { title:"Powerful Bollywood Rock & Rap", desc:"Full hard-hitting Hindi rock and rap tracks", url:"https://www.youtube.com/results?search_query=bollywood+rock+rap+workout+full+songs", lang:"hindi" },
     ]
   },
   calm: {
     title: "Sustain Your Peace",
     spotify: [
       { name:"Peaceful Meditation", desc:"Maintain and deepen your calm", uri:"37i9dQZF1DX9uKNf5jGX6m", height:152, lang:"english" },
-      { name:"Ambient Relaxation", desc:"Floating soundscapes", uri:"37i9dQZF1DX3Oj1hKhQRg0", height:152, lang:"english" },
-      { name:"Indie India", desc:"Beautiful independent and non-film tunes for peaceful listening", uri:"37i9dQZF1DWY2284zR0PzP", height:152, lang:"hindi" },
+      { name:"Deep Focus", desc:"Floating ambient soundscapes", uri:"37i9dQZF1DWZeKCadgRdKQ", height:152, lang:"english" },
       { name:"Lofi Vibes India", desc:"Soft ambient beats and lofi Hindi songs", uri:"508FujAJBn0V3NypawFM8p", height:152, lang:"hindi" },
+      { name:"Bollywood Acoustic", desc:"Gentle acoustic melodies for peaceful listening", uri:"37i9dQZF1DWSwxyU5zGZYe", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Zen Garden Sounds", desc:"Japanese garden ambience for serenity", url:"https://music.youtube.com/search?q=zen+garden+meditation+sounds", lang:"english" },
-      { title:"Spa Music", desc:"Gentle flowing melodies", url:"https://music.youtube.com/search?q=spa+relaxation+meditation+music", lang:"english" },
-      { title:"Morning Ragas Sitar Instrumental", desc:"Tranquil, meditative morning classical ragas", url:"https://music.youtube.com/search?q=morning+ragas+sitar+instrumental", lang:"hindi" },
-      { title:"Peaceful Acoustic Hindi Covers", desc:"Soft unplugged guitar covers of calming Hindi tunes", url:"https://music.youtube.com/search?q=peaceful+acoustic+hindi+covers", lang:"hindi" },
+      { title:"Zen Garden Sounds", desc:"Full Japanese garden ambience for serenity", url:"https://www.youtube.com/results?search_query=zen+garden+meditation+sounds+full", lang:"english" },
+      { title:"Spa Relaxation Music", desc:"Full gentle flowing melodies", url:"https://www.youtube.com/results?search_query=spa+relaxation+meditation+music+full", lang:"english" },
+      { title:"Morning Ragas Sitar Instrumental", desc:"Full tranquil, meditative morning classical ragas", url:"https://www.youtube.com/results?search_query=morning+ragas+sitar+instrumental+full", lang:"hindi" },
+      { title:"Peaceful Acoustic Hindi Covers", desc:"Full soft unplugged guitar covers of calming Hindi tunes", url:"https://www.youtube.com/results?search_query=peaceful+acoustic+hindi+covers+full+songs", lang:"hindi" },
     ]
   },
   happy: {
@@ -239,13 +239,13 @@ const PLAYLISTS = {
       { name:"Happy Hits!", desc:"Songs that make you smile wider", uri:"37i9dQZF1DXdPec7aLTmlC", height:152, lang:"english" },
       { name:"Good Vibes", desc:"Feel-good energy and sunshine", uri:"37i9dQZF1DX9XIFQuFvzM4", height:152, lang:"english" },
       { name:"Bollywood Butter", desc:"Sweet, feel-good Bollywood melodies to brighten your day", uri:"37i9dQZF1DX0XUfTFmNBRM", height:152, lang:"hindi" },
-      { name:"Indie India", desc:"Happy, refreshing indie tunes from local Indian artists", uri:"37i9dQZF1DWY2284zR0PzP", height:152, lang:"hindi" },
+      { name:"Hot Hits Hindi", desc:"Bright, joyful Hindi hits", uri:"37i9dQZF1DWXLeA8Omikj7", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Feel Good Playlist", desc:"Upbeat songs to amplify your joy", url:"https://music.youtube.com/search?q=feel+good+happy+songs+playlist", lang:"english" },
-      { title:"Dance Party Mix", desc:"Move your body, celebrate life!", url:"https://music.youtube.com/search?q=dance+party+happy+upbeat+mix", lang:"english" },
-      { title:"Upbeat Bollywood Dance Playlist", desc:"High-energy tracks to keep the happiness flowing", url:"https://music.youtube.com/search?q=upbeat+bollywood+dance+playlist", lang:"hindi" },
-      { title:"Happy Hindi Indie Pop Songs", desc:"Joyful and bright indie tunes by modern Indian creators", url:"https://music.youtube.com/search?q=happy+hindi+indie+pop+songs", lang:"hindi" },
+      { title:"Feel Good Playlist", desc:"Full upbeat songs to amplify your joy", url:"https://www.youtube.com/results?search_query=feel+good+happy+songs+full+playlist", lang:"english" },
+      { title:"Upbeat Dance Mix", desc:"Full tracks to move your body and celebrate", url:"https://www.youtube.com/results?search_query=upbeat+happy+dance+full+playlist", lang:"english" },
+      { title:"Upbeat Bollywood Feel-Good Mix", desc:"Full high-energy Hindi tracks to keep the joy flowing", url:"https://www.youtube.com/results?search_query=upbeat+bollywood+feel+good+full+songs", lang:"hindi" },
+      { title:"Happy Hindi Indie Pop Songs", desc:"Full joyful and bright Indian indie tunes", url:"https://www.youtube.com/results?search_query=happy+hindi+indie+pop+full+songs+playlist", lang:"hindi" },
     ]
   },
   neutral: {
@@ -253,14 +253,14 @@ const PLAYLISTS = {
     spotify: [
       { name:"Chill Hits", desc:"Easy listening for a mellow moment", uri:"37i9dQZF1DX4WYpdgoIcn6", height:152, lang:"english" },
       { name:"Coffee Table Jazz", desc:"Smooth jazz for an easy afternoon", uri:"37i9dQZF1DX4wta20PHgwo", height:152, lang:"english" },
-      { name:"Indie India", desc:"Mellow Indian indie tunes for a relaxed mood", uri:"37i9dQZF1DWY2284zR0PzP", height:152, lang:"hindi" },
       { name:"Hindi Chill Vibes", desc:"Easy listening and acoustic Bollywood favorites", uri:"7AWh76kNnD02RzHFJ4JDyI", height:152, lang:"hindi" },
+      { name:"Lofi Vibes India", desc:"Mellow Indian lofi for a relaxed mood", uri:"508FujAJBn0V3NypawFM8p", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Chill Background Music", desc:"Easy-going tunes for any moment", url:"https://music.youtube.com/search?q=chill+background+music+relaxing", lang:"english" },
-      { title:"Acoustic Covers", desc:"Soft acoustic versions of popular songs", url:"https://music.youtube.com/search?q=acoustic+covers+relaxing+chill", lang:"english" },
-      { title:"Chill Coffee Shop Hindi Unplugged", desc:"Relaxed acoustic covers in Hindi for general background chill", url:"https://music.youtube.com/search?q=chill+coffee+shop+hindi+unplugged", lang:"hindi" },
-      { title:"Smooth Hindi Jazz & Blues", desc:"Unique jazz-infused renditions of gentle Hindi classics", url:"https://music.youtube.com/search?q=smooth+hindi+jazz+blues", lang:"hindi" },
+      { title:"Chill Background Music", desc:"Full easy-going tunes for any moment", url:"https://www.youtube.com/results?search_query=chill+background+music+relaxing+full", lang:"english" },
+      { title:"Acoustic Covers", desc:"Full soft acoustic versions of popular songs", url:"https://www.youtube.com/results?search_query=acoustic+covers+relaxing+chill+full+playlist", lang:"english" },
+      { title:"Chill Coffee Shop Hindi Unplugged", desc:"Full relaxed acoustic covers in Hindi", url:"https://www.youtube.com/results?search_query=hindi+unplugged+acoustic+full+songs+jukebox", lang:"hindi" },
+      { title:"Smooth Hindi Indie Mix", desc:"Full mellow indie Hindi classics", url:"https://www.youtube.com/results?search_query=smooth+hindi+indie+full+songs+playlist", lang:"hindi" },
     ]
   },
   lonely: {
@@ -268,14 +268,14 @@ const PLAYLISTS = {
     spotify: [
       { name:"Songs for When You Feel Alone", desc:"Music that understands loneliness", uri:"37i9dQZF1DX2pSTOxoPbx9", height:152, lang:"english" },
       { name:"Late Night Vibes", desc:"Warm tones for quiet nights", uri:"37i9dQZF1DXbcPC6Vvqudd", height:152, lang:"english" },
-      { name:"Filmi Ghazals", desc:"Soul-stirring poetry and melodies that hold you close", uri:"37i9dQZF1DX621LhR06P9m", height:152, lang:"hindi" },
       { name:"Hindi Lofi Chill", desc:"Soft, comforting late-night lofi companion", uri:"2dVjtAQEhkPPoR768Y85as", height:152, lang:"hindi" },
+      { name:"Bollywood Acoustic", desc:"Warm acoustic Hindi songs that hold you close", uri:"37i9dQZF1DWSwxyU5zGZYe", height:152, lang:"hindi" },
     ],
     youtube: [
-      { title:"Comforting Night Music", desc:"Warm instrumental for lonely evenings", url:"https://music.youtube.com/search?q=comforting+night+music+lonely", lang:"english" },
-      { title:"You're Not Alone Playlist", desc:"Songs reminding you someone cares", url:"https://music.youtube.com/search?q=you+are+not+alone+comfort+songs", lang:"english" },
-      { title:"Soulful Bollywood Late Night Playlist", desc:"Warm and consoling songs for quiet late hours", url:"https://music.youtube.com/search?q=soulful+bollywood+late+night+playlist", lang:"hindi" },
-      { title:"Sad Ghazals & Broken Heart Songs", desc:"Poetic reflections of loneliness and heartbreak", url:"https://music.youtube.com/search?q=sad+ghazals+broken+heart+songs", lang:"hindi" },
+      { title:"Comforting Night Music", desc:"Full warm instrumental for lonely evenings", url:"https://www.youtube.com/results?search_query=comforting+night+music+full+playlist", lang:"english" },
+      { title:"You're Not Alone Playlist", desc:"Full songs reminding you someone cares", url:"https://www.youtube.com/results?search_query=comforting+songs+you+are+not+alone+full", lang:"english" },
+      { title:"Soulful Bollywood Late Night Mix", desc:"Full warm and consoling Hindi songs for quiet hours", url:"https://www.youtube.com/results?search_query=bollywood+late+night+soothing+full+songs+jukebox", lang:"hindi" },
+      { title:"Classic Comfort Ghazals", desc:"Full poetic reflections for quiet nights", url:"https://www.youtube.com/results?search_query=soothing+ghazals+late+night+full+songs", lang:"hindi" },
     ]
   }
 };
@@ -289,7 +289,7 @@ MOODS.forEach(m => {
   const btn = document.createElement('button');
   btn.className = 'mood-btn';
   btn.id = 'mood-' + m.key;
-  btn.innerHTML = `<span class="emoji">${m.emoji}</span> ${m.label}`;
+  btn.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${m.color}"></span> ${m.label}`;
   btn.onclick = () => selectMood(m.key);
   grid.appendChild(btn);
 });
@@ -322,12 +322,16 @@ function renderPlaylists(mood) {
   let html = '';
 
   if (filteredSpotify.length > 0) {
-    html += `<h2 class="section-label fade-up"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> ${data.title}</h2>`;
+    html += `<h2 class="section-label fade-up">${data.title} — Spotify</h2>`;
+    html += `<p style="font-size:.82rem;color:var(--muted);margin:-10px 0 14px">Spotify web embeds play 30s previews unless you are signed into Spotify. Tap <strong>Open Full Playlist</strong> or use <strong>Full Songs on YouTube</strong> below for complete tracks.</p>`;
     html += '<div class="playlist-grid fade-up">';
     filteredSpotify.forEach(pl => {
       html += `
         <div class="playlist-card">
-          <span class="platform-tag spotify">🟢 Spotify</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <span class="platform-tag spotify">Spotify</span>
+            <a href="https://open.spotify.com/playlist/${pl.uri}" target="_blank" rel="noopener" style="font-size:.76rem;font-weight:600;color:#155E4E;text-decoration:none">Open Full Playlist →</a>
+          </div>
           <h3>${pl.name}</h3>
           <p>${pl.desc}</p>
           <div class="embed-wrap">
@@ -339,12 +343,12 @@ function renderPlaylists(mood) {
   }
 
   if (filteredYoutube.length > 0) {
-    html += '<h2 class="section-label fade-up">▶️ YouTube Music</h2>';
+    html += '<h2 class="section-label fade-up">Full Songs on YouTube</h2>';
     html += '<div class="yt-links fade-up">';
     filteredYoutube.forEach(yt => {
       html += `
         <a class="yt-link" href="${yt.url}" target="_blank" rel="noopener">
-          <span class="yt-icon">▶️</span>
+          <span class="yt-icon" style="font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,0,0,.08);color:#CC0000">YT</span>
           <div>
             <div class="yt-title">${yt.title}</div>
             <div class="yt-desc">${yt.desc}</div>
